@@ -170,6 +170,7 @@ export default function OrdersScreen({ user, onSessionExpired }) {
             returnKeyType="search"
           />
 
+          <Text style={styles.filterLabel}>Estado</Text>
           <View style={styles.chipsWrap}>
             {estados.map((s) => (
               <TouchableOpacity
@@ -250,6 +251,12 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { fontSize: 12, fontWeight: "600", color: colors.textMuted },
   chipTxtOn: { color: "#fff" },
+  filterLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.textMuted,
+    marginBottom: 4,
+  },
   list: { gap: spacing.md, paddingBottom: spacing.xl },
   card: {
     backgroundColor: colors.background,

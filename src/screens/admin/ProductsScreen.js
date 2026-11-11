@@ -148,6 +148,7 @@ export default function ProductsScreen({ user, onSessionExpired }) {
           returnKeyType="search"
         />
 
+        <Text style={styles.filterLabel}>Categoría</Text>
         <View style={styles.chipsWrap}>
           {categorias.map((cat) => (
             <TouchableOpacity
@@ -226,6 +227,12 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { fontSize: 13, fontWeight: '600', color: colors.textMuted },
   chipTxtOn: { color: '#fff' },
+  filterLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.textMuted,
+    marginBottom: 4,
+  },
   list: { gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.sm },
   card: {
     flexDirection: 'row',

@@ -177,6 +177,7 @@ export default function OrdersAdminScreen({ user, onSessionExpired }) {
           <View style={styles.iconBtn} />
         </View>
 
+        <Text style={styles.filterLabel}>Estado</Text>
         <View style={styles.chipsWrap}>
           {['Todos', ...ESTADOS_PEDIDO].map((s) => (
             <TouchableOpacity
@@ -255,6 +256,12 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTxt: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
   chipTxtOn: { color: '#fff' },
+  filterLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.textMuted,
+    marginBottom: 4,
+  },
   list: { gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.sm },
   card: {
     backgroundColor: colors.background,

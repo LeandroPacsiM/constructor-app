@@ -110,6 +110,7 @@ export default function UsersScreen({ user, onSessionExpired }) {
         />
       </View>
 
+      <Text style={styles.filterLabel}>Rol</Text>
       <View style={styles.chipsRow}>
         {['Todos', 'CLIENTE', 'ADMIN'].map((r) => (
           <TouchableOpacity
@@ -124,6 +125,7 @@ export default function UsersScreen({ user, onSessionExpired }) {
           </TouchableOpacity>
         ))}
       </View>
+      <Text style={styles.filterLabel}>Estado</Text>
       <View style={styles.chipsRow}>
         {['Todos', 'Activos', 'Inactivos'].map((s) => (
           <TouchableOpacity
@@ -138,6 +140,9 @@ export default function UsersScreen({ user, onSessionExpired }) {
           </TouchableOpacity>
         ))}
       </View>
+      <Text style={styles.count}>
+        {filtered.length} de {items.length} usuarios
+      </Text>
 
       {loading ? (
         <LoadingState message="Cargando usuarios…" />
@@ -195,6 +200,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   chipsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
+  filterLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.textMuted,
+    marginBottom: 4,
+  },
+  count: { fontSize: 12, color: colors.textMuted, marginBottom: spacing.sm },
   chip: {
     borderWidth: 1,
     borderColor: colors.border,
