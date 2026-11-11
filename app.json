@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "el-constructor-app",
+    "name": "El Constructor",
     "slug": "el-constructor-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,6 +19,10 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store"
+    ]
   }
 }
