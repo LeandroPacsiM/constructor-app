@@ -3,9 +3,9 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/colors';
 
 // Tarjeta con una cifra destacada para el dashboard y reportes.
-export default function StatCard({ icon, value, label }) {
+export default function StatCard({ icon, value, label, style }) {
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       <MaterialIcons name={icon} size={24} color={colors.primary} />
       <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
         {value}

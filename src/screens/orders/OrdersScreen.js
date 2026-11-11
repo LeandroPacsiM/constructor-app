@@ -147,16 +147,23 @@ export default function OrdersScreen({ user, onSessionExpired }) {
       ) : (
         <>
           <View style={styles.statsRow}>
-            <StatCard icon="receipt-long" value={stats.total} label="Pedidos" />
+            <StatCard
+              icon="receipt-long"
+              value={stats.total}
+              label="Pedidos"
+              style={styles.stat}
+            />
             <StatCard
               icon="payments"
               value={`S/ ${stats.gastado.toFixed(2)}`}
               label="Gastado"
+              style={styles.stat}
             />
             <StatCard
               icon="pending-actions"
               value={stats.pendientes}
               label="Pendientes"
+              style={styles.stat}
             />
           </View>
 
@@ -224,6 +231,7 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, alignItems: "flex-start", paddingVertical: spacing.sm },
   title: { fontSize: 20, fontWeight: "700", color: colors.primary },
   statsRow: { flexDirection: "row", gap: spacing.sm, marginBottom: spacing.sm },
+  stat: { minWidth: 0 },
   searchInput: {
     height: 48,
     backgroundColor: colors.inputBg,
