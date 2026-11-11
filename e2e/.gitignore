@@ -1,0 +1,3 @@
+# Regenerables del e2e (capturas y dumps por corrida)
+shots/
+*.xml
