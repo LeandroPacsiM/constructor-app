@@ -1,3 +1,5 @@
 # Regenerables del e2e (capturas y dumps por corrida)
 shots/
 *.xml
+# Binario local de Maestro CLI (ver setup-maestro.ps1, ~350 MB: no va a git)
+/maestro/

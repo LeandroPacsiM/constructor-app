@@ -171,6 +171,7 @@ export default function CatalogScreen({
             onPress={() => navigation.navigate("Cart")}
             hitSlop={12}
             style={styles.iconWrap}
+            testID="cart-button"
           >
             <MaterialIcons
               name="shopping-cart"
@@ -214,16 +215,19 @@ export default function CatalogScreen({
         <TextInput
           style={styles.searchInput}
           placeholder="Buscar cemento, fierro…"
+          autoCorrect={false}
           placeholderTextColor={colors.placeholder}
           value={q}
           onChangeText={setQ}
           onSubmitEditing={onBuscar}
           returnKeyType="search"
+          testID="search-input"
         />
         <TouchableOpacity
           style={styles.searchBtn}
           onPress={onBuscar}
           activeOpacity={0.85}
+          testID="search-button"
         >
           <MaterialIcons name="search" size={22} color="#fff" />
         </TouchableOpacity>
