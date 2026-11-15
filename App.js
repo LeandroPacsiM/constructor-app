@@ -48,6 +48,10 @@ const TAB_ICONS = {
 function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessionExpired }) {
   const isStaff = user?.rol === 'STAFF';
   const isAdmin = user?.rol === 'ADMIN';
+  const isClient = user?.rol === 'CLIENTE';
+  // CLIENTE: Catálogo/Carrito/Pedidos/Perfil. STAFF: Caja/Recojos/Perfil.
+  // ADMIN: Catálogo (supervisión, sin compra) + Perfil (gestión). Sin Caja,
+  // sin Recojos y sin Mis pedidos.
   const { isDesktop } = useResponsive();
   return (
     <Tab.Navigator
@@ -62,12 +66,12 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
         ),
       })}
     >
-      {(isStaff || isAdmin) && (
+      {isStaff && (
         <Tab.Screen name="Pos" options={{ title: 'Caja' }}>
           {() => <PosScreen user={user} onSessionExpired={onSessionExpired} />}
         </Tab.Screen>
       )}
-      {(isStaff || isAdmin) && (
+      {isStaff && (
         <Tab.Screen name="Pickups" options={{ title: 'Recojos' }}>
           {() => <PickupsScreen user={user} onSessionExpired={onSessionExpired} />}
         </Tab.Screen>
@@ -84,7 +88,7 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
           )}
         </Tab.Screen>
       )}
-      {!isStaff && (
+      {isClient && (
         <Tab.Screen name="Orders" options={{ title: 'Pedidos' }}>
           {() => <OrdersScreen user={user} onSessionExpired={onSessionExpired} />}
         </Tab.Screen>

@@ -57,11 +57,12 @@ cambio de clave, cierre de sesión.
 hasta LISTO_PARA_RECOGER y entrega con el codigo del cliente. Sin carrito,
 sin productos/usuarios/reportes.
 
-**Admin:** tabs Caja, Recojos, Catálogo y Perfil; todo lo del cliente más sección
-**Administración** en el perfil:
+**Admin:** tabs Catálogo y Perfil; sin Caja, sin Recojos y sin Mis pedidos. Su
+catálogo muestra publicados e inhabilitados (sin compra) y la gestión real está
+en la sección **Administración** del perfil:
 Dashboard (cifras, top vendidos, ventas 7 días, stock bajo), gestión de
 usuarios (roles CLIENTE/STAFF/ADMIN, activar/desactivar), gestión de
-productos (alta, edición,
+productos (alta, edición, stock,
 descontinuar/restaurar) y gestión de pedidos (ver todos con canal/vendedor/codigo,
 cambiar estado).
 
