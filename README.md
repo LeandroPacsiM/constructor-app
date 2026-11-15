@@ -1,8 +1,9 @@
 # El Constructor · App móvil (Avance 3)
 
 App Android (Expo / React Native) de la ferretería El Constructor: catálogo,
-carrito, pedidos, perfil, administración (usuarios, productos, pedidos) y
-dashboard con reportes. Consume la API `el-constructor-api`.
+carrito, pedidos con codigo de recojo, caja y recojos STAFF, perfil, administración
+(usuarios, productos, pedidos) y dashboard con reportes. Consume la API `el-constructor-api`.
+Funciona en celular y en navegador (web responsive).
 
 ## Requisitos
 
@@ -31,8 +32,9 @@ Verificación (las tres deben pasar):
 ```bash
 npx expo-doctor
 npx expo lint
+npx expo export --platform web --output-dir .expo-check-web
 npx expo export --platform android --output-dir .expo-check
-# borrar .expo-check después
+# borrar .expo-check y .expo-check-web después
 ```
 
 ## Credenciales de demostración
@@ -40,53 +42,68 @@ npx expo export --platform android --output-dir .expo-check
 | Usuario            | Clave    | Rol     |
 | ------------------ | -------- | ------- |
 | cliente@test.com   | 123456   | CLIENTE |
+| staff@test.com     | 123456   | STAFF   |
 | admin@test.com     | admin123 | ADMIN   |
 
 ## Qué puede hacer cada rol
 
 **Cliente:** registro, login, recuperar clave, catálogo con búsqueda y
-categorías, carrito persistente, crear pedidos, historial con estadísticas y
-filtros, perfil (nombre, foto), cambio de clave, cierre de sesión.
+categorías, carrito persistente, crear pedidos online (con codigo de recojo de
+6 caracteres), historial con estadísticas y filtros, perfil (nombre, foto),
+cambio de clave, cierre de sesión.
 
-**Admin:** todo lo del cliente más sección **Administración** en el perfil:
+**Staff:** tabs Caja y Recojos. Caja: busca productos, arma el ticket y cobra
+(venta de mostrador, nace ENTREGADO). Recojos: lista pedidos online, avanza
+hasta LISTO_PARA_RECOGER y entrega con el codigo del cliente. Sin carrito,
+sin productos/usuarios/reportes.
+
+**Admin:** tabs Caja, Recojos, Catálogo y Perfil; todo lo del cliente más sección
+**Administración** en el perfil:
 Dashboard (cifras, top vendidos, ventas 7 días, stock bajo), gestión de
-usuarios (roles, activar/desactivar), gestión de productos (alta, edición,
-descontinuar/restaurar) y gestión de pedidos (ver todos, cambiar estado).
+usuarios (roles CLIENTE/STAFF/ADMIN, activar/desactivar), gestión de
+productos (alta, edición,
+descontinuar/restaurar) y gestión de pedidos (ver todos con canal/vendedor/codigo,
+cambiar estado).
 
 ## Seguridad y datos
 
 - Token JWT en `expo-secure-store`; sesión validada al arrancar contra
   `GET /usuarios/me`; 401 → vuelve al login.
-- Pantallas admin envueltas en `AdminGuard` (visual); el backend revalida
-  cada permiso (403 real).
+- Pantallas admin envueltas en `AdminGuard` y pantallas de tienda en `StaffGuard`
+  (visual); el backend revalida cada permiso (403 real).
 - `USE_MOCK_FALLBACK = false` en `src/config.js`: los mocks de `src/data/`
   solo sirven sin API si se activa. Para la entrega queda en `false`.
 
 ## Estructura
 
 ```text
-App.js                  # sesión, carrito persistente, Stack + Tabs
+App.js                  # sesión, carrito persistente, Stack + Tabs por rol
 src/
   screens/auth/         # Login, Register, Recover
   screens/catalog/      # Catálogo
-  screens/cart/         # Carrito
-  screens/orders/       # Mis pedidos (stats + filtros)
+  screens/cart/         # Carrito (CLIENTE/ADMIN)
+  screens/orders/       # Mis pedidos (codigo de recojo + filtros)
   screens/profile/      # Perfil + Cambiar clave
+  screens/staff/        # PosScreen (caja), ReceiptModal, PickupsScreen (recojos)
   screens/admin/        # Dashboard, Users, UserDetail, Products,
                         # ProductForm, OrdersAdmin
-  components/           # AppButton, AppInput, AppPasswordInput, AdminGuard,
-                        # ConfirmDialog, StatCard, UserCard, RoleBadge, ...
-  services/             # api, auth, user, product, order, report, storage
+  components/           # AppButton, AppInput, AppPasswordInput, AdminGuard, StaffGuard,
+                        # ConfirmDialog, StatCard, UserCard, RoleBadge, PageContainer, ...
+  services/             # api, auth, user, product, order (tienda/online/recojo), report, storage
   data/                 # mocks (solo respaldo)
   theme/colors.js       # paleta y espaciados
+  theme/responsive.js   # breakpoints web (900/1180) + columnas
 ```
 
 ## Demo sugerida (5 minutos)
 
 1. Login cliente → catálogo → buscar + filtrar → agregar al carrito.
-2. Cerrar y reabrir la app: el carrito persiste → confirmar pedido.
+2. Cerrar y reabrir la app: el carrito persiste → confirmar pedido → guarda el
+   codigo de recojo → Pedidos lo muestra.
 3. Pedidos: stats, buscar por número, filtrar por estado.
 4. Perfil: editar nombre, cambiar clave, cerrar sesión (pide confirmar).
-5. Login admin → Dashboard → Gestión de usuarios → Gestión de
+5. Login staff → Caja: agregar productos, cobrar (comprobante en pantalla).
+6. Recojos: avanzar un online a LISTO_PARA_RECOGER, buscar por codigo y entregar.
+7. Login admin → Dashboard → Gestión de usuarios (asignar STAFF) → Gestión de
    productos (crear/editar/descontinuar) → Gestión de pedidos
-   (avanzar estado) → ver reflejado en el Dashboard.
+   (canal/vendedor/codigo, avanzar estado) → ver reflejado en el Dashboard.
