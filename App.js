@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -323,7 +323,8 @@ export default function App() {
   const cartCount = cart.reduce((s, i) => s + i.cantidad, 0);
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.root}>
       {!ready ? (
         <LoadingState message="Cargando El Constructor…" />
       ) : (
@@ -397,6 +398,7 @@ export default function App() {
       )}
       <StatusBar style="dark" />
     </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
