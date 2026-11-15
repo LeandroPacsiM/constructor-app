@@ -22,6 +22,7 @@ import UserDetailScreen from './src/screens/admin/UserDetailScreen';
 import ProductsScreen from './src/screens/admin/ProductsScreen';
 import ProductFormScreen from './src/screens/admin/ProductFormScreen';
 import DashboardScreen from './src/screens/admin/DashboardScreen';
+import ReportsScreen from './src/screens/admin/ReportsScreen';
 import PosScreen from './src/screens/staff/PosScreen';
 import PickupsScreen from './src/screens/staff/PickupsScreen';
 import LoadingState from './src/components/LoadingState';
@@ -44,7 +45,7 @@ const TAB_ICONS = {
   Pos: 'point-of-sale',
   Pickups: 'inventory-2',
   Dashboard: 'dashboard',
-  Users: 'group',
+  Reports: 'assessment',
 };
 
 function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessionExpired, notice }) {
@@ -119,9 +120,9 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
         </Tab.Screen>
       )}
       {isAdmin && (
-        <Tab.Screen name="Users" options={{ title: 'Usuarios' }}>
+        <Tab.Screen name="Reports" options={{ title: 'Reportes' }}>
           {() => (
-            <UsersScreen user={user} onSessionExpired={onSessionExpired} />
+            <ReportsScreen user={user} onSessionExpired={onSessionExpired} />
           )}
         </Tab.Screen>
       )}
@@ -366,6 +367,11 @@ export default function App() {
             <Stack.Screen name="Recover">{() => <RecoverScreen />}</Stack.Screen>
             <Stack.Screen name="ChangePassword">
               {() => <ChangePasswordScreen onSessionExpired={handleSessionExpired} />}
+            </Stack.Screen>
+            <Stack.Screen name="Users">
+              {() => (
+                <UsersScreen user={user} onSessionExpired={handleSessionExpired} />
+              )}
             </Stack.Screen>
             <Stack.Screen name="UserDetail">
               {() => (

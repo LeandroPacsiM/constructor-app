@@ -248,6 +248,22 @@ export default function ProfileScreen({ user, onLogout, onUserChanged }) {
         />
       </TouchableOpacity>
 
+      {isAdmin && (
+        <TouchableOpacity
+          style={styles.menuRow}
+          onPress={() => navigation.navigate("Users")}
+          activeOpacity={0.7}
+        >
+          <MaterialIcons name="group" size={22} color={colors.primary} />
+          <Text style={styles.menuTxt}>Usuarios</Text>
+          <MaterialIcons
+            name="chevron-right"
+            size={22}
+            color={colors.textMuted}
+          />
+        </TouchableOpacity>
+      )}
+
       <Text style={styles.sectionTitle}>Preferencias</Text>
       <View style={styles.menuRow}>
         <MaterialIcons name="phonelink-lock" size={22} color={colors.primary} />

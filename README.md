@@ -57,14 +57,14 @@ categorías, carrito persistente, crear pedidos online (con codigo de recojo de
 cambio de clave, cierre de sesión.
 
 **Staff:** tabs Caja y Recojos. Caja: busca productos, arma el ticket y cobra
-(venta de mostrador, nace ENTREGADO). Recojos: lista pedidos online, avanza
-hasta LISTO_PARA_RECOGER y entrega con el codigo del cliente. Sin carrito,
-sin productos/usuarios/reportes.
+(venta de mostrador, nace ENTREGADO). Recojos: filtra PENDIENTE/ENTREGADO y
+entrega con el codigo del cliente. Sin carrito, sin productos/usuarios/reportes.
 
-**Admin:** tabs Catálogo (= gestión de productos: ver publicados e
+**Admin:** tabs Catálogo (= gestión: ver publicados e
 inhabilitados, crear, editar, stock, descontinuar/restaurar), Dashboard,
-Usuarios y Perfil; sin Caja, sin Recojos, sin pedidos y sin comprar. Su Perfil
-solo tiene cambiar clave, preferencias y cerrar sesión.
+Reportes (ventas totales / por vendedor / solo online + PDF) y Perfil (con
+fila Usuarios, cambiar clave, preferencias y cerrar sesión); sin Caja, sin
+Recojos, sin pedidos y sin comprar.
 
 ## Seguridad y datos
 
@@ -86,8 +86,8 @@ src/
   screens/orders/       # Mis pedidos (codigo de recojo + filtros)
   screens/profile/      # Perfil + Cambiar clave
   screens/staff/        # PosScreen (caja), ReceiptModal, PickupsScreen (recojos)
-  screens/admin/        # Dashboard, Users, UserDetail, Products (= catálogo ADMIN),
-                        # ProductForm
+  screens/admin/        # Dashboard, Reports (ventas + PDF), Users, UserDetail,
+                        # Products (= catálogo ADMIN), ProductForm
   components/           # AppButton, AppInput, AppPasswordInput, AdminGuard, StaffGuard,
                         # ConfirmDialog, StatCard, UserCard, RoleBadge, PageContainer, ...
   services/             # api, auth, user, product, order (tienda/online/recojo), report, storage
@@ -107,4 +107,4 @@ src/
 6. Recojos: filtrar PENDIENTE/ENTREGADO, buscar por codigo y entregar.
 7. Login admin → Catálogo (= gestión: crear/editar/descontinuar, ver
    inhabilitados; ojo arriba a la izquierda = Vista cliente) → Dashboard →
-   Usuarios (asignar STAFF).
+   Reportes (total / vendedor / online + PDF) → Perfil → Usuarios (asignar STAFF).
