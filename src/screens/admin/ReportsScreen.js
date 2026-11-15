@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   FlatList,
-  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -10,8 +9,6 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
-import { File, Paths } from "expo-file-system";
 import { colors, spacing, radius } from "../../theme/colors";
 import { CONTENT_MAX_WIDTH } from "../../theme/responsive";
 import { getVentas } from "../../services/reportService";
@@ -177,38 +174,15 @@ export default function ReportsScreen({ user, onSessionExpired }) {
 
   async function onPdf() {
     if (busy || !data) return;
-    if (Platform.OS === "web") {
-      setError("El PDF está disponible en la app del celular.");
-      return;
-    }
-    if (!(await Sharing.isAvailableAsync())) {
-      setError("Este dispositivo no permite compartir archivos.");
-      return;
-    }
     setBusy(true);
     setError("");
-    let pdfUri = "";
     try {
+      // Diálogo de impresión del sistema: ahí se elige "Guardar como PDF".
+      // No pasa por archivos intermedios (el sandbox de Expo Go los bloquea).
       const html = buildHtml({ titulo: tituloReporte(mode, vendedorNombre), data, names });
-      const { uri } = await Print.printToFileAsync({ html });
-      pdfUri = uri;
-      const opciones = {
-        UTI: ".pdf",
-        mimeType: "application/pdf",
-        dialogTitle: "Reporte de ventas",
-      };
-      // 1) Flujo oficial: compartir el PDF directo.
-      try {
-        await Sharing.shareAsync(uri, opciones);
-        return;
-      } catch {
-        // 2) Copia al caché y comparte la copia.
-        const destino = new File(Paths.cache, `reporte-ventas-${mode}-${Date.now()}.pdf`);
-        await new File(uri).copy(destino);
-        await Sharing.shareAsync(destino.uri, opciones);
-      }
+      await Print.printAsync({ html });
     } catch (e) {
-      setError(`No se pudo compartir el PDF (${pdfUri || "sin archivo"}): ${e.message || e}`);
+      setError(e.message || "No se pudo generar el PDF.");
     } finally {
       setBusy(false);
     }
