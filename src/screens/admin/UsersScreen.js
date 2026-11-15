@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { colors, spacing, radius } from '../../theme/colors';
 import { listUsers } from '../../services/userService';
@@ -87,13 +86,7 @@ export default function UsersScreen({ user, onSessionExpired }) {
     <AdminGuard user={user} title="Usuarios">
     <View style={styles.page}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          hitSlop={12}
-          style={styles.iconBtn}
-        >
-          <MaterialIcons name="arrow-back" size={24} color={colors.primary} />
-        </TouchableOpacity>
+        <View style={styles.iconBtn} />
         <Text style={styles.title}>Usuarios</Text>
         <View style={styles.iconBtn} />
       </View>

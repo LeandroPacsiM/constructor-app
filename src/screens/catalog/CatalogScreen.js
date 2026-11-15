@@ -35,9 +35,6 @@ export default function CatalogScreen({
 }) {
   const navigation = useNavigation();
   const { columns } = useResponsive();
-  // ADMIN usa este catálogo solo para supervisar (publicados/inhabilitados):
-  // ve también inactivos y no puede comprar.
-  const isAdmin = user?.rol === 'ADMIN';
   const [q, setQ] = useState("");
   const [categoria, setCategoria] = useState("Todos");
   const [items, setItems] = useState([]);
@@ -65,7 +62,6 @@ export default function CatalogScreen({
       const res = await getProductos({
         q: nextQ,
         categoria: nextCat === "Todos" ? "" : nextCat,
-        inactivos: isAdmin,
       });
       if (!mounted.current || id !== reqId.current) return; 
       setItems(res.items);
@@ -144,23 +140,18 @@ export default function CatalogScreen({
             <Text style={[styles.stock, low && styles.stockLow]}>
               {low ? `¡Solo ${item.stock}!` : `Stock: ${item.stock}`}
             </Text>
-            {item.activo === false && (
-              <Text style={styles.inactiveBadge}>Inhabilitado</Text>
-            )}
           </View>
-          {!isAdmin && (
-            <TouchableOpacity
-              style={[styles.addBtn, item.stock === 0 && styles.btnDisabled]}
-              onPress={() => onAddToCart?.(item.id)}
-              disabled={item.stock === 0}
-              activeOpacity={0.85}
-            >
-              <MaterialIcons name="add-shopping-cart" size={16} color="#fff" />
-              <Text style={styles.addTxt}>
-                {item.stock === 0 ? "Sin stock" : "Agregar"}
-              </Text>
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            style={[styles.addBtn, item.stock === 0 && styles.btnDisabled]}
+            onPress={() => onAddToCart?.(item.id)}
+            disabled={item.stock === 0}
+            activeOpacity={0.85}
+          >
+            <MaterialIcons name="add-shopping-cart" size={16} color="#fff" />
+            <Text style={styles.addTxt}>
+              {item.stock === 0 ? "Sin stock" : "Agregar"}
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -178,40 +169,36 @@ export default function CatalogScreen({
           </Text>
         </View>
         <View style={styles.headerBtns}>
-          {!isAdmin && (
-            <TouchableOpacity
-              onPress={() => navigation.navigate("Cart")}
-              hitSlop={12}
-              style={styles.iconWrap}
-              testID="cart-button"
-            >
-              <MaterialIcons
-                name="shopping-cart"
-                size={22}
-                color={colors.primary}
-              />
-              {cartCount > 0 && (
-                <View style={styles.countBadge}>
-                  <Text style={styles.countTxt}>
-                    {cartCount > 99 ? "99+" : cartCount}
-                  </Text>
-                </View>
-              )}
-            </TouchableOpacity>
-          )}
-          {!isAdmin && (
-            <TouchableOpacity
-              onPress={() => navigation.navigate("Orders")}
-              hitSlop={12}
-              style={styles.logoutBtn}
-            >
-              <MaterialIcons
-                name="receipt-long"
-                size={22}
-                color={colors.primary}
-              />
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Cart")}
+            hitSlop={12}
+            style={styles.iconWrap}
+            testID="cart-button"
+          >
+            <MaterialIcons
+              name="shopping-cart"
+              size={22}
+              color={colors.primary}
+            />
+            {cartCount > 0 && (
+              <View style={styles.countBadge}>
+                <Text style={styles.countTxt}>
+                  {cartCount > 99 ? "99+" : cartCount}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Orders")}
+            hitSlop={12}
+            style={styles.logoutBtn}
+          >
+            <MaterialIcons
+              name="receipt-long"
+              size={22}
+              color={colors.primary}
+            />
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={() => navigation.navigate("Profile")}
             hitSlop={12}
@@ -484,17 +471,6 @@ const styles = StyleSheet.create({
   },
   stockLow: {
     color: colors.accent,
-    fontWeight: "700",
-  },
-  inactiveBadge: {
-    alignSelf: "flex-start",
-    marginTop: 4,
-    backgroundColor: colors.placeholder,
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    color: "#fff",
-    fontSize: 11,
     fontWeight: "700",
   },
   addBtn: {

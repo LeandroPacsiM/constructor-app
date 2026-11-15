@@ -20,7 +20,6 @@ import UsersScreen from './src/screens/admin/UsersScreen';
 import UserDetailScreen from './src/screens/admin/UserDetailScreen';
 import ProductsScreen from './src/screens/admin/ProductsScreen';
 import ProductFormScreen from './src/screens/admin/ProductFormScreen';
-import OrdersAdminScreen from './src/screens/admin/OrdersAdminScreen';
 import DashboardScreen from './src/screens/admin/DashboardScreen';
 import PosScreen from './src/screens/staff/PosScreen';
 import PickupsScreen from './src/screens/staff/PickupsScreen';
@@ -43,6 +42,8 @@ const TAB_ICONS = {
   Profile: 'person-outline',
   Pos: 'point-of-sale',
   Pickups: 'inventory-2',
+  Dashboard: 'dashboard',
+  Users: 'group',
 };
 
 function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessionExpired }) {
@@ -50,8 +51,8 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
   const isAdmin = user?.rol === 'ADMIN';
   const isClient = user?.rol === 'CLIENTE';
   // CLIENTE: Catálogo/Carrito/Pedidos/Perfil. STAFF: Caja/Recojos/Perfil.
-  // ADMIN: Catálogo (supervisión, sin compra) + Perfil (gestión). Sin Caja,
-  // sin Recojos y sin Mis pedidos.
+  // ADMIN: Catálogo (= gestión de productos unificada) + Dashboard +
+  // Usuarios + Perfil. Sin Caja, sin Recojos, sin pedidos y sin comprar.
   const { isDesktop } = useResponsive();
   return (
     <Tab.Navigator
@@ -76,7 +77,7 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
           {() => <PickupsScreen user={user} onSessionExpired={onSessionExpired} />}
         </Tab.Screen>
       )}
-      {!isStaff && (
+      {!isStaff && !isAdmin && (
         <Tab.Screen name="Catalog" options={{ title: 'Catálogo' }}>
           {() => (
             <CatalogScreen
@@ -85,6 +86,27 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
               cartCount={cartCount}
               onSessionExpired={onSessionExpired}
             />
+          )}
+        </Tab.Screen>
+      )}
+      {isAdmin && (
+        <Tab.Screen name="Catalog" options={{ title: 'Catálogo' }}>
+          {() => (
+            <ProductsScreen user={user} onSessionExpired={onSessionExpired} />
+          )}
+        </Tab.Screen>
+      )}
+      {isAdmin && (
+        <Tab.Screen name="Dashboard" options={{ title: 'Dashboard' }}>
+          {() => (
+            <DashboardScreen user={user} onSessionExpired={onSessionExpired} />
+          )}
+        </Tab.Screen>
+      )}
+      {isAdmin && (
+        <Tab.Screen name="Users" options={{ title: 'Usuarios' }}>
+          {() => (
+            <UsersScreen user={user} onSessionExpired={onSessionExpired} />
           )}
         </Tab.Screen>
       )}
@@ -276,34 +298,14 @@ export default function App() {
               <Stack.Screen name="ChangePassword">
                 {() => <ChangePasswordScreen onSessionExpired={handleSessionExpired} />}
               </Stack.Screen>
-              <Stack.Screen name="Users">
-                {() => (
-                  <UsersScreen user={user} onSessionExpired={handleSessionExpired} />
-                )}
-              </Stack.Screen>
               <Stack.Screen name="UserDetail">
                 {() => (
                   <UserDetailScreen user={user} onSessionExpired={handleSessionExpired} />
                 )}
               </Stack.Screen>
-              <Stack.Screen name="Products">
-                {() => (
-                  <ProductsScreen user={user} onSessionExpired={handleSessionExpired} />
-                )}
-              </Stack.Screen>
               <Stack.Screen name="ProductForm">
                 {() => (
                   <ProductFormScreen user={user} onSessionExpired={handleSessionExpired} />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="OrdersAdmin">
-                {() => (
-                  <OrdersAdminScreen user={user} onSessionExpired={handleSessionExpired} />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="Dashboard">
-                {() => (
-                  <DashboardScreen user={user} onSessionExpired={handleSessionExpired} />
                 )}
               </Stack.Screen>
             </Stack.Navigator>

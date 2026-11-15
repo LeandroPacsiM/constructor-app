@@ -57,14 +57,10 @@ cambio de clave, cierre de sesión.
 hasta LISTO_PARA_RECOGER y entrega con el codigo del cliente. Sin carrito,
 sin productos/usuarios/reportes.
 
-**Admin:** tabs Catálogo y Perfil; sin Caja, sin Recojos y sin Mis pedidos. Su
-catálogo muestra publicados e inhabilitados (sin compra) y la gestión real está
-en la sección **Administración** del perfil:
-Dashboard (cifras, top vendidos, ventas 7 días, stock bajo), gestión de
-usuarios (roles CLIENTE/STAFF/ADMIN, activar/desactivar), gestión de
-productos (alta, edición, stock,
-descontinuar/restaurar) y gestión de pedidos (ver todos con canal/vendedor/codigo,
-cambiar estado).
+**Admin:** tabs Catálogo (= gestión de productos: ver publicados e
+inhabilitados, crear, editar, stock, descontinuar/restaurar), Dashboard,
+Usuarios y Perfil; sin Caja, sin Recojos, sin pedidos y sin comprar. Su Perfil
+solo tiene cambiar clave, preferencias y cerrar sesión.
 
 ## Seguridad y datos
 
@@ -86,8 +82,8 @@ src/
   screens/orders/       # Mis pedidos (codigo de recojo + filtros)
   screens/profile/      # Perfil + Cambiar clave
   screens/staff/        # PosScreen (caja), ReceiptModal, PickupsScreen (recojos)
-  screens/admin/        # Dashboard, Users, UserDetail, Products,
-                        # ProductForm, OrdersAdmin
+  screens/admin/        # Dashboard, Users, UserDetail, Products (= catálogo ADMIN),
+                        # ProductForm
   components/           # AppButton, AppInput, AppPasswordInput, AdminGuard, StaffGuard,
                         # ConfirmDialog, StatCard, UserCard, RoleBadge, PageContainer, ...
   services/             # api, auth, user, product, order (tienda/online/recojo), report, storage
@@ -105,6 +101,5 @@ src/
 4. Perfil: editar nombre, cambiar clave, cerrar sesión (pide confirmar).
 5. Login staff → Caja: agregar productos, cobrar (comprobante en pantalla).
 6. Recojos: avanzar un online a LISTO_PARA_RECOGER, buscar por codigo y entregar.
-7. Login admin → Dashboard → Gestión de usuarios (asignar STAFF) → Gestión de
-   productos (crear/editar/descontinuar) → Gestión de pedidos
-   (canal/vendedor/codigo, avanzar estado) → ver reflejado en el Dashboard.
+7. Login admin → Catálogo (= gestión: crear/editar/descontinuar, ver
+   inhabilitados) → Dashboard → Usuarios (asignar STAFF).

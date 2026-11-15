@@ -16,8 +16,8 @@ import ErrorState from '../../components/ErrorState';
 import EmptyState from '../../components/EmptyState';
 import AdminGuard from '../../components/AdminGuard';
 
-// Gestión de productos (solo ADMIN): listado completo (incluye
-// descontinuados), búsqueda, filtro por categoría, crear y editar.
+// Catálogo del ADMIN (= gestión de productos unificada): listado completo
+// (incluye descontinuados), búsqueda, filtro por categoría, crear y editar.
 export default function ProductsScreen({ user, onSessionExpired }) {
   const navigation = useNavigation();
   const [q, setQ] = useState('');
@@ -119,17 +119,11 @@ export default function ProductsScreen({ user, onSessionExpired }) {
   }
 
   return (
-    <AdminGuard user={user} title="Productos">
+    <AdminGuard user={user} title="Catálogo">
       <View style={styles.page}>
         <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            hitSlop={12}
-            style={styles.iconBtn}
-          >
-            <MaterialIcons name="arrow-back" size={24} color={colors.primary} />
-          </TouchableOpacity>
-          <Text style={styles.title}>Productos</Text>
+          <View style={styles.iconBtn} />
+          <Text style={styles.title}>Catálogo</Text>
           <TouchableOpacity
             onPress={() => navigation.navigate('ProductForm', {})}
             hitSlop={12}

@@ -3,11 +3,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import { colors, spacing, radius } from '../../theme/colors';
 import {
   getResumen,
@@ -34,7 +33,6 @@ function shortDate(iso) {
 // Dashboard del administrador: cifras, top de vendidos, ventas por día
 // y productos con stock bajo. Solo lectura (endpoints /reportes).
 export default function DashboardScreen({ user, onSessionExpired }) {
-  const navigation = useNavigation();
   const [resumen, setResumen] = useState(null);
   const [top, setTop] = useState([]);
   const [dias, setDias] = useState([]);
@@ -95,13 +93,7 @@ export default function DashboardScreen({ user, onSessionExpired }) {
     <AdminGuard user={user} title="Dashboard">
       <View style={styles.page}>
         <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            hitSlop={12}
-            style={styles.iconBtn}
-          >
-            <MaterialIcons name="arrow-back" size={24} color={colors.primary} />
-          </TouchableOpacity>
+          <View style={styles.iconBtn} />
           <Text style={styles.title}>Dashboard</Text>
           <View style={styles.iconBtn} />
         </View>

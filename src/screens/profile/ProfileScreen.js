@@ -39,6 +39,7 @@ export default function ProfileScreen({ user, onLogout, onUserChanged }) {
     .charAt(0)
     .toUpperCase();
   const isAdmin = user?.rol === "ADMIN";
+  const isClient = user?.rol === "CLIENTE";
 
   useEffect(() => {
     getRemember().then(setRemember);
@@ -217,19 +218,21 @@ export default function ProfileScreen({ user, onLogout, onUserChanged }) {
 
       {!!error && <Text style={styles.error}>{error}</Text>}
 
-      <TouchableOpacity
-        style={styles.menuRow}
-        onPress={() => navigation.navigate("Orders")}
-        activeOpacity={0.7}
-      >
-        <MaterialIcons name="receipt-long" size={22} color={colors.primary} />
-        <Text style={styles.menuTxt}>Mis pedidos</Text>
-        <MaterialIcons
-          name="chevron-right"
-          size={22}
-          color={colors.textMuted}
-        />
-      </TouchableOpacity>
+      {isClient && (
+        <TouchableOpacity
+          style={styles.menuRow}
+          onPress={() => navigation.navigate("Orders")}
+          activeOpacity={0.7}
+        >
+          <MaterialIcons name="receipt-long" size={22} color={colors.primary} />
+          <Text style={styles.menuTxt}>Mis pedidos</Text>
+          <MaterialIcons
+            name="chevron-right"
+            size={22}
+            color={colors.textMuted}
+          />
+        </TouchableOpacity>
+      )}
 
       <TouchableOpacity
         style={styles.menuRow}
@@ -244,68 +247,6 @@ export default function ProfileScreen({ user, onLogout, onUserChanged }) {
           color={colors.textMuted}
         />
       </TouchableOpacity>
-
-      {isAdmin && (
-        <>
-          <Text style={styles.sectionTitle}>Administración</Text>
-          <TouchableOpacity
-            style={styles.menuRow}
-            onPress={() => navigation.navigate("Dashboard")}
-            activeOpacity={0.7}
-          >
-            <MaterialIcons name="dashboard" size={22} color={colors.primary} />
-            <Text style={styles.menuTxt}>Dashboard</Text>
-            <MaterialIcons
-              name="chevron-right"
-              size={22}
-              color={colors.textMuted}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.menuRow}
-            onPress={() => navigation.navigate("Users")}
-            activeOpacity={0.7}
-          >
-            <MaterialIcons name="group" size={22} color={colors.primary} />
-            <Text style={styles.menuTxt}>Gestión de usuarios</Text>
-            <MaterialIcons
-              name="chevron-right"
-              size={22}
-              color={colors.textMuted}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.menuRow}
-            onPress={() => navigation.navigate("Products")}
-            activeOpacity={0.7}
-          >
-            <MaterialIcons name="inventory-2" size={22} color={colors.primary} />
-            <Text style={styles.menuTxt}>Gestión de productos</Text>
-            <MaterialIcons
-              name="chevron-right"
-              size={22}
-              color={colors.textMuted}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.menuRow}
-            onPress={() => navigation.navigate("OrdersAdmin")}
-            activeOpacity={0.7}
-          >
-            <MaterialIcons
-              name="receipt-long"
-              size={22}
-              color={colors.primary}
-            />
-            <Text style={styles.menuTxt}>Gestión de pedidos</Text>
-            <MaterialIcons
-              name="chevron-right"
-              size={22}
-              color={colors.textMuted}
-            />
-          </TouchableOpacity>
-        </>
-      )}
 
       <Text style={styles.sectionTitle}>Preferencias</Text>
       <View style={styles.menuRow}>
