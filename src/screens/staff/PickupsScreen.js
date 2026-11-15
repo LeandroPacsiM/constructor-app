@@ -16,7 +16,6 @@ import {
   buscarRecojo,
   entregarRecojo,
   getPedidosOnline,
-  setPedidoEstado,
 } from "../../services/orderService";
 import StaffGuard from "../../components/StaffGuard";
 import LoadingState from "../../components/LoadingState";
@@ -24,22 +23,7 @@ import ErrorState from "../../components/ErrorState";
 import EmptyState from "../../components/EmptyState";
 import ConfirmDialog from "../../components/ConfirmDialog";
 
-const FILTROS = [
-  "Todos",
-  "PENDIENTE",
-  "CONFIRMADO",
-  "EN_PREPARACION",
-  "LISTO_PARA_RECOGER",
-  "ENTREGADO",
-  "CANCELADO",
-];
-
-// Único avance manual permitido a STAFF; ENTREGADO solo con el código.
-const SIGUIENTE = {
-  PENDIENTE: "CONFIRMADO",
-  CONFIRMADO: "EN_PREPARACION",
-  EN_PREPARACION: "LISTO_PARA_RECOGER",
-};
+const FILTROS = ["Todos", "PENDIENTE", "ENTREGADO"];
 
 function formatFecha(iso) {
   const d = new Date(iso);
@@ -73,7 +57,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
-  const [confirm, setConfirm] = useState(null); // { tipo, id, estado }
+  const [confirm, setConfirm] = useState(null); // { codigo }
   const mounted = useRef(false);
 
   async function load() {
@@ -143,20 +127,14 @@ export default function PickupsScreen({ user, onSessionExpired }) {
     setError("");
     setOk("");
     try {
-      const res =
-        confirm.tipo === "entrega"
-          ? await entregarRecojo(confirm.codigo)
-          : await setPedidoEstado(confirm.id, confirm.estado);
+      // La única transición en Recojos es PENDIENTE → ENTREGADO con el código.
+      const res = await entregarRecojo(confirm.codigo);
       if (!mounted.current) return;
       const pedido = res.pedido;
       setItems((prev) => prev.map((o) => (o.id === pedido.id ? pedido : o)));
       if (found && found.id === pedido.id) setFound(pedido);
-      if (confirm.tipo === "entrega") {
-        setOk(`Pedido #${pedido.id} entregado. Código ${pedido.codigoRecojo}.`);
-        setCodigo("");
-      } else {
-        setOk(`Pedido #${pedido.id} → ${pedido.estado}.`);
-      }
+      setOk(`Pedido #${pedido.id} entregado. Código ${pedido.codigoRecojo}.`);
+      setCodigo("");
       setConfirm(null);
     } catch (e) {
       if (!mounted.current) return;
@@ -231,7 +209,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
               <TouchableOpacity
                 style={styles.deliverBtn}
                 onPress={() =>
-                  setConfirm({ tipo: "entrega", codigo: found.codigoRecojo })
+                  setConfirm({ codigo: found.codigoRecojo })
                 }
                 activeOpacity={0.85}
               >
@@ -250,7 +228,6 @@ export default function PickupsScreen({ user, onSessionExpired }) {
   }
 
   function renderItem({ item }) {
-    const siguiente = SIGUIENTE[item.estado];
     return (
       <View style={styles.card}>
         <View style={styles.cardTop}>
@@ -272,19 +249,8 @@ export default function PickupsScreen({ user, onSessionExpired }) {
           </Text>
         ))}
         <Text style={styles.total}>Total: S/ {Number(item.total).toFixed(2)}</Text>
-
-        {siguiente && (
-          <TouchableOpacity
-            style={styles.nextBtn}
-            onPress={() => setConfirm({ tipo: "estado", id: item.id, estado: siguiente })}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.nextTxt}>Pasar a {siguiente}</Text>
-            <MaterialIcons name="arrow-forward" size={16} color={colors.primary} />
-          </TouchableOpacity>
-        )}
-        {item.estado === "LISTO_PARA_RECOGER" && (
-          <Text style={styles.hint}>Esperando que el cliente recoja con su código.</Text>
+        {item.estado === "PENDIENTE" && (
+          <Text style={styles.hint}>En espera: el cliente recoge con su código.</Text>
         )}
       </View>
     );
@@ -357,17 +323,9 @@ export default function PickupsScreen({ user, onSessionExpired }) {
 
         <ConfirmDialog
           visible={!!confirm}
-          title={
-            confirm?.tipo === "entrega"
-              ? "Entregar pedido"
-              : `Pedido #${confirm?.id} → ${confirm?.estado}`
-          }
-          message={
-            confirm?.tipo === "entrega"
-              ? `Confirma que el cliente recogió el pedido con el código ${confirm?.codigo}.`
-              : "Se registrará el nuevo estado del pedido online."
-          }
-          confirmLabel={confirm?.tipo === "entrega" ? "Entregar" : "Confirmar"}
+          title="Entregar pedido"
+          message={`Confirma que el cliente recogió el pedido con el código ${confirm?.codigo}.`}
+          confirmLabel="Entregar"
           busy={busy}
           onConfirm={applyConfirm}
           onCancel={() => !busy && setConfirm(null)}
@@ -519,18 +477,6 @@ const styles = StyleSheet.create({
   codeInline: { fontWeight: "700", letterSpacing: 2, color: colors.accent },
   itemLine: { fontSize: 14, color: colors.text, marginTop: 2 },
   total: { fontSize: 15, fontWeight: "700", color: colors.accent, marginTop: 6 },
-  nextBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: radius.lg,
-    height: 40,
-    marginTop: spacing.md,
-  },
-  nextTxt: { fontSize: 13, fontWeight: "600", color: colors.primary },
   hint: { fontSize: 12, color: colors.placeholder, marginTop: spacing.sm },
   ok: { color: colors.primary, fontSize: 13, fontWeight: "600", marginBottom: spacing.sm },
   error: { color: colors.accent, fontSize: 13, marginBottom: spacing.sm },

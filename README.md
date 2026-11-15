@@ -104,7 +104,7 @@ src/
 3. Pedidos: stats, buscar por número, filtrar por estado.
 4. Perfil: editar nombre, cambiar clave, cerrar sesión (pide confirmar).
 5. Login staff → Caja: agregar productos, cobrar (comprobante en pantalla).
-6. Recojos: avanzar un online a LISTO_PARA_RECOGER, buscar por codigo y entregar.
+6. Recojos: filtrar PENDIENTE/ENTREGADO, buscar por codigo y entregar.
 7. Login admin → Catálogo (= gestión: crear/editar/descontinuar, ver
    inhabilitados; ojo arriba a la izquierda = Vista cliente) → Dashboard →
    Usuarios (asignar STAFF).
