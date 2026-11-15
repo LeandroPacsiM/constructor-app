@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -10,7 +11,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { colors, spacing, radius } from '../../theme/colors';
-import { getProductos } from '../../services/productService';
+import { getProductos, rehostImagen } from '../../services/productService';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import EmptyState from '../../components/EmptyState';
@@ -18,12 +19,22 @@ import AdminGuard from '../../components/AdminGuard';
 
 // Catálogo del ADMIN (= gestión de productos unificada): listado completo
 // (incluye descontinuados), búsqueda, filtro por categoría, crear y editar.
+const CATEGORY_ICONS = {
+  Cemento: 'layers',
+  Fierro: 'build',
+  Ladrillos: 'inventory-2',
+  Pintura: 'format-paint',
+  'Tuberías': 'plumbing',
+  Herramientas: 'handyman',
+};
+
 export default function ProductsScreen({ user, onSessionExpired }) {
   const navigation = useNavigation();
   const [q, setQ] = useState('');
   const [categoria, setCategoria] = useState('Todos');
   const [items, setItems] = useState([]);
   const [allItems, setAllItems] = useState([]);
+  const [imgFail, setImgFail] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const mounted = useRef(false);
@@ -93,12 +104,29 @@ export default function ProductsScreen({ user, onSessionExpired }) {
 
   function renderItem({ item }) {
     const off = item.activo === false;
+    const showImg = item.imagen && !imgFail[item.id];
     return (
       <TouchableOpacity
         style={[styles.card, off && styles.cardOff]}
         onPress={() => navigation.navigate('ProductForm', { product: item })}
         activeOpacity={0.8}
       >
+        <View style={styles.thumb}>
+          {showImg ? (
+            <Image
+              source={{ uri: rehostImagen(item.imagen) }}
+              style={styles.thumbImg}
+              resizeMode="cover"
+              onError={() => setImgFail((prev) => (prev[item.id] ? prev : { ...prev, [item.id]: true }))}
+            />
+          ) : (
+            <MaterialIcons
+              name={CATEGORY_ICONS[item.categoria] || 'inventory-2'}
+              size={26}
+              color={colors.primary}
+            />
+          )}
+        </View>
         <View style={styles.info}>
           <Text style={styles.name} numberOfLines={2}>
             {item.nombre}
@@ -240,6 +268,16 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   cardOff: { opacity: 0.75 },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.md,
+    backgroundColor: colors.inputBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  thumbImg: { width: 56, height: 56 },
   info: { flex: 1, gap: 2 },
   name: { fontSize: 15, fontWeight: '700', color: colors.text },
   meta: { fontSize: 13, color: colors.textMuted },
