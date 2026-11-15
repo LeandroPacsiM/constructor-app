@@ -190,13 +190,21 @@ export default function ReportsScreen({ user, onSessionExpired }) {
     try {
       const html = buildHtml({ titulo: tituloReporte(mode, vendedorNombre), data, names });
       const { uri } = await Print.printToFileAsync({ html });
-      // En Android el PDF debe copiarse al caché para poder compartirlo.
-      const destino = new File(Paths.cache, `reporte-ventas-${mode}-${Date.now()}.pdf`);
-      await new File(uri).copy(destino);
-      await Sharing.shareAsync(destino.uri, {
+      const opciones = {
+        UTI: ".pdf",
         mimeType: "application/pdf",
         dialogTitle: "Reporte de ventas",
-      });
+      };
+      // 1) Flujo oficial: compartir el PDF directo.
+      try {
+        await Sharing.shareAsync(uri, opciones);
+        return;
+      } catch {
+        // 2) Copia al caché y comparte la copia.
+        const destino = new File(Paths.cache, `reporte-ventas-${mode}-${Date.now()}.pdf`);
+        await new File(uri).copy(destino);
+        await Sharing.shareAsync(destino.uri, opciones);
+      }
     } catch (e) {
       setError(e.message || "No se pudo generar el PDF.");
     } finally {
