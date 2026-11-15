@@ -11,6 +11,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
+import { File, Paths } from "expo-file-system";
 import { colors, spacing, radius } from "../../theme/colors";
 import { CONTENT_MAX_WIDTH } from "../../theme/responsive";
 import { getVentas } from "../../services/reportService";
@@ -180,12 +181,19 @@ export default function ReportsScreen({ user, onSessionExpired }) {
       setError("El PDF está disponible en la app del celular.");
       return;
     }
+    if (!(await Sharing.isAvailableAsync())) {
+      setError("Este dispositivo no permite compartir archivos.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const html = buildHtml({ titulo: tituloReporte(mode, vendedorNombre), data, names });
       const { uri } = await Print.printToFileAsync({ html });
-      await Sharing.shareAsync(uri, {
+      // En Android el PDF debe copiarse al caché para poder compartirlo.
+      const destino = new File(Paths.cache, `reporte-ventas-${mode}-${Date.now()}.pdf`);
+      await new File(uri).copy(destino);
+      await Sharing.shareAsync(destino.uri, {
         mimeType: "application/pdf",
         dialogTitle: "Reporte de ventas",
       });
