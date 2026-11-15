@@ -150,7 +150,13 @@ export default function ProductsScreen({ user, onSessionExpired }) {
     <AdminGuard user={user} title="Catálogo">
       <View style={styles.page}>
         <View style={styles.header}>
-          <View style={styles.iconBtn} />
+          <TouchableOpacity
+            onPress={() => navigation.navigate("CatalogPreview")}
+            hitSlop={12}
+            style={styles.iconBtn}
+          >
+            <MaterialIcons name="visibility" size={24} color={colors.primary} />
+          </TouchableOpacity>
           <Text style={styles.title}>Catálogo</Text>
           <TouchableOpacity
             onPress={() => navigation.navigate('ProductForm', {})}

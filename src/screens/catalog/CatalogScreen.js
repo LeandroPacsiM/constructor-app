@@ -32,6 +32,7 @@ export default function CatalogScreen({
   onAddToCart,
   cartCount = 0,
   onSessionExpired,
+  preview = false,
 }) {
   const navigation = useNavigation();
   const { columns } = useResponsive();
@@ -141,17 +142,19 @@ export default function CatalogScreen({
               {low ? `¡Solo ${item.stock}!` : `Stock: ${item.stock}`}
             </Text>
           </View>
-          <TouchableOpacity
-            style={[styles.addBtn, item.stock === 0 && styles.btnDisabled]}
-            onPress={() => onAddToCart?.(item.id)}
-            disabled={item.stock === 0}
-            activeOpacity={0.85}
-          >
-            <MaterialIcons name="add-shopping-cart" size={16} color="#fff" />
-            <Text style={styles.addTxt}>
-              {item.stock === 0 ? "Sin stock" : "Agregar"}
-            </Text>
-          </TouchableOpacity>
+          {!preview && (
+            <TouchableOpacity
+              style={[styles.addBtn, item.stock === 0 && styles.btnDisabled]}
+              onPress={() => onAddToCart?.(item.id)}
+              disabled={item.stock === 0}
+              activeOpacity={0.85}
+            >
+              <MaterialIcons name="add-shopping-cart" size={16} color="#fff" />
+              <Text style={styles.addTxt}>
+                {item.stock === 0 ? "Sin stock" : "Agregar"}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     );
@@ -162,55 +165,69 @@ export default function CatalogScreen({
   return (
     <View style={styles.page}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.brand}>El Constructor</Text>
-          <Text style={styles.welcome}>
-            Hola, {user?.nombre} · {user?.rol}
-          </Text>
-        </View>
-        <View style={styles.headerBtns}>
+        {preview ? (
           <TouchableOpacity
-            onPress={() => navigation.navigate("Cart")}
+            onPress={() => navigation.goBack()}
             hitSlop={12}
             style={styles.iconWrap}
-            testID="cart-button"
           >
-            <MaterialIcons
-              name="shopping-cart"
-              size={22}
-              color={colors.primary}
-            />
-            {cartCount > 0 && (
-              <View style={styles.countBadge}>
-                <Text style={styles.countTxt}>
-                  {cartCount > 99 ? "99+" : cartCount}
-                </Text>
-              </View>
-            )}
+            <MaterialIcons name="arrow-back" size={24} color={colors.primary} />
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("Orders")}
-            hitSlop={12}
-            style={styles.logoutBtn}
-          >
-            <MaterialIcons
-              name="receipt-long"
-              size={22}
-              color={colors.primary}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("Profile")}
-            hitSlop={12}
-            style={styles.logoutBtn}
-          >
-            <MaterialIcons
-              name="person-outline"
-              size={22}
-              color={colors.primary}
-            />
-          </TouchableOpacity>
-        </View>
+        ) : (
+          <View>
+            <Text style={styles.brand}>El Constructor</Text>
+            <Text style={styles.welcome}>
+              Hola, {user?.nombre} · {user?.rol}
+            </Text>
+          </View>
+        )}
+        {preview ? (
+          <Text style={styles.previewTitle}>Vista cliente</Text>
+        ) : (
+          <View style={styles.headerBtns}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("Cart")}
+              hitSlop={12}
+              style={styles.iconWrap}
+              testID="cart-button"
+            >
+              <MaterialIcons
+                name="shopping-cart"
+                size={22}
+                color={colors.primary}
+              />
+              {cartCount > 0 && (
+                <View style={styles.countBadge}>
+                  <Text style={styles.countTxt}>
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("Orders")}
+              hitSlop={12}
+              style={styles.logoutBtn}
+            >
+              <MaterialIcons
+                name="receipt-long"
+                size={22}
+                color={colors.primary}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate("Profile")}
+              hitSlop={12}
+              style={styles.logoutBtn}
+            >
+              <MaterialIcons
+                name="person-outline"
+                size={22}
+                color={colors.primary}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
 
       <View style={styles.searchRow}>
@@ -324,6 +341,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
+  },
+  previewTitle: {
+    flex: 1,
+    fontSize: 20,
+    fontWeight: "700",
+    color: colors.primary,
+    textAlign: "center",
   },
   logoutBtn: { padding: spacing.sm },
   iconWrap: { padding: spacing.sm },

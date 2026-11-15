@@ -102,4 +102,5 @@ src/
 5. Login staff → Caja: agregar productos, cobrar (comprobante en pantalla).
 6. Recojos: avanzar un online a LISTO_PARA_RECOGER, buscar por codigo y entregar.
 7. Login admin → Catálogo (= gestión: crear/editar/descontinuar, ver
-   inhabilitados) → Dashboard → Usuarios (asignar STAFF).
+   inhabilitados; ojo arriba a la izquierda = Vista cliente) → Dashboard →
+   Usuarios (asignar STAFF).

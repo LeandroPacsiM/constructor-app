@@ -303,6 +303,15 @@ export default function App() {
                   <UserDetailScreen user={user} onSessionExpired={handleSessionExpired} />
                 )}
               </Stack.Screen>
+              <Stack.Screen name="CatalogPreview">
+                {() => (
+                  <CatalogScreen
+                    user={user}
+                    preview
+                    onSessionExpired={handleSessionExpired}
+                  />
+                )}
+              </Stack.Screen>
               <Stack.Screen name="ProductForm">
                 {() => (
                   <ProductFormScreen user={user} onSessionExpired={handleSessionExpired} />
