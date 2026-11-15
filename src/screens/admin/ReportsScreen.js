@@ -105,8 +105,9 @@ export default function ReportsScreen({ user, onSessionExpired }) {
       setData({ cantidad: res.cantidad, total: res.total, pedidos: res.pedidos });
       setNames(new Map(prods.items.map((p) => [p.id, p.nombre])));
       if (users) {
+        // Solo STAFF vende en mostrador (el ADMIN no tiene Caja).
         const sellers = users.items.filter(
-          (u) => (u.rol === "STAFF" || u.rol === "ADMIN") && u.activo !== false,
+          (u) => u.rol === "STAFF" && u.activo !== false,
         );
         setVendedores(sellers);
         if (!nextVendedor && sellers.length > 0) {
