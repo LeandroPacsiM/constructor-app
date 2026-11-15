@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   FlatList,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -62,7 +63,7 @@ function buildHtml({ titulo, data, names }) {
       <tr class="detalle"><td></td><td colspan="4"><ul>${items}</ul></td></tr>`;
     })
     .join("");
-  return `<!DOCTYPE html><html><head><meta charset="utf-8">
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>El Constructor · ${titulo}</title>
   <style>body{font-family:sans-serif;color:#222}h1{font-size:20px}table{width:100%;border-collapse:collapse;font-size:12px}
   th,td{border:1px solid #ccc;padding:6px;text-align:left}th{background:#0F4761;color:#fff}
   .detalle td{border-top:none;color:#555}ul{margin:4px 0;padding-left:18px}.totales{margin:12px 0;font-size:14px}</style>
@@ -178,9 +179,22 @@ export default function ReportsScreen({ user, onSessionExpired }) {
     setBusy(true);
     setError("");
     try {
-      // Diálogo de impresión del sistema: ahí se elige "Guardar como PDF".
-      // No pasa por archivos intermedios (el sandbox de Expo Go los bloquea).
       const html = buildHtml({ titulo: tituloReporte(mode, vendedorNombre), data, names });
+      if (Platform.OS === "web") {
+        // En web printAsync imprime la página visible, no el HTML dado:
+        // se abre el reporte en una ventana y se imprime desde ahí.
+        const win = window.open("", "_blank", "width=900,height=700");
+        if (!win) {
+          setError("Permite las ventanas emergentes para generar el PDF.");
+          return;
+        }
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        win.print();
+        return;
+      }
+      // En celular abre el diálogo del sistema ("Guardar como PDF").
       await Print.printAsync({ html });
     } catch (e) {
       setError(e.message || "No se pudo generar el PDF.");
