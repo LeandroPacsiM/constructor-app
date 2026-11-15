@@ -16,6 +16,7 @@ import {
   buscarRecojo,
   entregarRecojo,
   getPedidosOnline,
+  getPedidosTienda,
 } from "../../services/orderService";
 import StaffGuard from "../../components/StaffGuard";
 import LoadingState from "../../components/LoadingState";
@@ -43,8 +44,8 @@ function badgeStyle(estado) {
   return styles.badgeOpen;
 }
 
-// Recojos (STAFF/ADMIN): pedidos online para preparar y entrega con el
-// código único que muestra el cliente.
+// Recojos (STAFF/ADMIN): online pendientes de entrega + ventas de mostrador
+// (nacen ENTREGADO directo). La entrega online se confirma con el código.
 export default function PickupsScreen({ user, onSessionExpired }) {
   const { isDesktop } = useResponsive();
   const [items, setItems] = useState([]);
@@ -63,9 +64,17 @@ export default function PickupsScreen({ user, onSessionExpired }) {
   async function load() {
     setError("");
     try {
-      const [res, prods] = await Promise.all([getPedidosOnline(), getProductos({})]);
+      const [online, tienda, prods] = await Promise.all([
+        getPedidosOnline(),
+        getPedidosTienda(),
+        getProductos({}),
+      ]);
       if (!mounted.current) return;
-      setItems(res.items);
+      // Online + mostrador juntos, del más reciente al más antiguo.
+      const todos = [...online.items, ...tienda.items].sort(
+        (a, b) => new Date(b.fecha) - new Date(a.fecha),
+      );
+      setItems(todos);
       setNames(new Map(prods.items.map((p) => [p.id, p.nombre])));
     } catch (e) {
       if (!mounted.current) return;
@@ -73,7 +82,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
         onSessionExpired();
         return;
       }
-      setError(e.message || "No se pudo cargar los pedidos online.");
+      setError(e.message || "No se pudo cargar las ventas.");
     } finally {
       if (mounted.current) setLoading(false);
     }
@@ -228,6 +237,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
   }
 
   function renderItem({ item }) {
+    const esTienda = item.canal === "TIENDA";
     return (
       <View style={styles.card}>
         <View style={styles.cardTop}>
@@ -237,12 +247,20 @@ export default function PickupsScreen({ user, onSessionExpired }) {
           </View>
         </View>
         <Text style={styles.cliente}>
-          {item.cliente || item.clienteNombre || "Consumidor final"} ·{" "}
-          {formatFecha(item.fecha)}
+          {esTienda
+            ? `Tienda · Vendedor: ${item.vendedor || "—"}`
+            : item.cliente || item.clienteNombre || "Consumidor final"}{" "}
+          · {formatFecha(item.fecha)}
         </Text>
-        <Text style={styles.codeLine}>
-          Código: <Text style={styles.codeInline}>{item.codigoRecojo || "—"}</Text>
-        </Text>
+        {esTienda ? (
+          !!item.clienteNombre && (
+            <Text style={styles.cliente}>Cliente: {item.clienteNombre}</Text>
+          )
+        ) : (
+          <Text style={styles.codeLine}>
+            Código: <Text style={styles.codeInline}>{item.codigoRecojo || "—"}</Text>
+          </Text>
+        )}
         {item.items.map((it, i) => (
           <Text key={`${item.id}-${i}`} style={styles.itemLine}>
             {it.cantidad} × {productName(it.productoId, names)}
@@ -275,7 +293,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
         {!!error && <Text style={styles.error}>{error}</Text>}
 
         {firstLoad ? (
-          <LoadingState message="Cargando pedidos online…" />
+          <LoadingState message="Cargando ventas…" />
         ) : !!error && items.length === 0 ? (
           <ErrorState
             title="Ocurrió un problema"
@@ -312,7 +330,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
                 renderItem={renderItem}
                 contentContainerStyle={styles.list}
                 ListEmptyComponent={
-                  <EmptyState icon="inventory" message="No hay pedidos online con ese estado." />
+                  <EmptyState icon="inventory" message="No hay ventas con ese estado." />
                 }
               />
             </View>

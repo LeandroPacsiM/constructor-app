@@ -141,6 +141,16 @@ export async function getPedidosOnline() {
   }
 }
 
+export async function getPedidosTienda() {
+  try {
+    const { data } = await api.get('/pedidos/tienda');
+    return { ok: true, source: 'api', items: data.map(sanitizePedido) };
+  } catch (e) {
+    if (e.response) apiError(e);
+    rethrow(e);
+  }
+}
+
 export async function buscarRecojo(codigo) {
   try {
     const { data } = await api.get(

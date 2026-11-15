@@ -57,8 +57,9 @@ categorías, carrito persistente, crear pedidos online (con codigo de recojo de
 cambio de clave, cierre de sesión.
 
 **Staff:** tabs Caja y Recojos. Caja: busca productos, arma el ticket y cobra
-(venta de mostrador, nace ENTREGADO). Recojos: filtra PENDIENTE/ENTREGADO y
-entrega con el codigo del cliente. Sin carrito, sin productos/usuarios/reportes.
+(venta de mostrador, nace ENTREGADO). Recojos: online pendientes + ventas de
+mostrador (filtro PENDIENTE/ENTREGADO) y entrega con el codigo del cliente.
+Sin carrito, sin productos/usuarios/reportes.
 
 **Admin:** tabs Catálogo (= gestión: ver publicados e
 inhabilitados, crear, editar, stock, descontinuar/restaurar), Dashboard,
