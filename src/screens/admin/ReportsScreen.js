@@ -187,9 +187,11 @@ export default function ReportsScreen({ user, onSessionExpired }) {
     }
     setBusy(true);
     setError("");
+    let pdfUri = "";
     try {
       const html = buildHtml({ titulo: tituloReporte(mode, vendedorNombre), data, names });
       const { uri } = await Print.printToFileAsync({ html });
+      pdfUri = uri;
       const opciones = {
         UTI: ".pdf",
         mimeType: "application/pdf",
@@ -206,7 +208,7 @@ export default function ReportsScreen({ user, onSessionExpired }) {
         await Sharing.shareAsync(destino.uri, opciones);
       }
     } catch (e) {
-      setError(e.message || "No se pudo generar el PDF.");
+      setError(`No se pudo compartir el PDF (${pdfUri || "sin archivo"}): ${e.message || e}`);
     } finally {
       setBusy(false);
     }
