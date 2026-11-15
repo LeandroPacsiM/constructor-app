@@ -177,7 +177,9 @@ export default function CatalogScreen({
           <View>
             <Text style={styles.brand}>El Constructor</Text>
             <Text style={styles.welcome}>
-              Hola, {user?.nombre} · {user?.rol}
+              {user
+                ? `Hola, ${user.nombre} · ${user.rol}`
+                : 'Bienvenido · explora sin cuenta'}
             </Text>
           </View>
         )}
@@ -204,17 +206,19 @@ export default function CatalogScreen({
                 </View>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => navigation.navigate("Orders")}
-              hitSlop={12}
-              style={styles.logoutBtn}
-            >
-              <MaterialIcons
-                name="receipt-long"
-                size={22}
-                color={colors.primary}
-              />
-            </TouchableOpacity>
+            {!!user && (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("Orders")}
+                hitSlop={12}
+                style={styles.logoutBtn}
+              >
+                <MaterialIcons
+                  name="receipt-long"
+                  size={22}
+                  color={colors.primary}
+                />
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               onPress={() => navigation.navigate("Profile")}
               hitSlop={12}

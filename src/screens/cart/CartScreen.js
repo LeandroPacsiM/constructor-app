@@ -72,6 +72,11 @@ export default function CartScreen({
   const total = lines.reduce((s, l) => s + l.product.precio * l.cantidad, 0);
 
   async function onConfirm() {
+    // Invitado: el pedido exige cuenta; se pide login y el carrito se conserva.
+    if (!user) {
+      navigation.navigate('Login');
+      return;
+    }
     if (placing || lines.length === 0) return;
     setPlacing(true);
     setError("");
@@ -249,7 +254,11 @@ export default function CartScreen({
               activeOpacity={0.85}
             >
               <Text style={styles.primaryTxt}>
-                {placing ? "Creando pedido…" : "Confirmar pedido"}
+                {!user
+                  ? 'Ingresar para comprar'
+                  : placing
+                    ? 'Creando pedido…'
+                    : 'Confirmar pedido'}
               </Text>
             </TouchableOpacity>
           </View>

@@ -47,6 +47,10 @@ npx expo export --platform android --output-dir .expo-check
 
 ## Qué puede hacer cada rol
 
+**Invitado (sin sesión):** entra directo al Catálogo, arma su carrito y solo al
+confirmar se pide ingresar o crear cuenta. El carrito de invitado se conserva y
+se fusiona con el del usuario al ingresar.
+
 **Cliente:** registro, login, recuperar clave, catálogo con búsqueda y
 categorías, carrito persistente, crear pedidos online (con codigo de recojo de
 6 caracteres), historial con estadísticas y filtros, perfil (nombre, foto),
@@ -94,9 +98,9 @@ src/
 
 ## Demo sugerida (5 minutos)
 
-1. Login cliente → catálogo → buscar + filtrar → agregar al carrito.
-2. Cerrar y reabrir la app: el carrito persiste → confirmar pedido → guarda el
-   codigo de recojo → Pedidos lo muestra.
+1. Abrir la app sin cuenta → catálogo → buscar + filtrar → agregar al carrito.
+2. Al confirmar pide ingresar: login con cliente@test.com → el carrito se
+   conserva → confirmar pedido → guarda el codigo de recojo → Pedidos lo muestra.
 3. Pedidos: stats, buscar por número, filtrar por estado.
 4. Perfil: editar nombre, cambiar clave, cerrar sesión (pide confirmar).
 5. Login staff → Caja: agregar productos, cobrar (comprobante en pantalla).

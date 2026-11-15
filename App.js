@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -15,6 +15,7 @@ import CatalogScreen from './src/screens/catalog/CatalogScreen';
 import CartScreen from './src/screens/cart/CartScreen';
 import OrdersScreen from './src/screens/orders/OrdersScreen';
 import ProfileScreen from './src/screens/profile/ProfileScreen';
+import GuestProfileScreen from './src/screens/profile/GuestProfileScreen';
 import ChangePasswordScreen from './src/screens/profile/ChangePasswordScreen';
 import UsersScreen from './src/screens/admin/UsersScreen';
 import UserDetailScreen from './src/screens/admin/UserDetailScreen';
@@ -30,11 +31,11 @@ import { getMe } from './src/services/userService';
 import { getProductos } from './src/services/productService';
 
 // Avance 2 — Navegación con React Navigation (Stack + Tabs).
-// Sin sesión: AuthStack (Login | Register | Recover).
-// Con sesión: tabs según rol — CLIENTE (Catálogo/Pedidos/Perfil),
-// STAFF (Caja/Recojos/Perfil) y ADMIN (Caja/Recojos/Catálogo/Pedidos/Perfil).
+// Sin sesión (invitado): entra directo al Catálogo; el login/registro solo se
+// pide al comprar (Carrito) o desde Perfil. Con sesión: tabs según rol.
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+const navigationRef = createNavigationContainerRef();
 
 const TAB_ICONS = {
   Catalog: 'storefront',
@@ -46,11 +47,13 @@ const TAB_ICONS = {
   Users: 'group',
 };
 
-function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessionExpired }) {
+function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessionExpired, notice }) {
   const isStaff = user?.rol === 'STAFF';
   const isAdmin = user?.rol === 'ADMIN';
   const isClient = user?.rol === 'CLIENTE';
-  // CLIENTE: Catálogo/Carrito/Pedidos/Perfil. STAFF: Caja/Recojos/Perfil.
+  const isGuest = !user;
+  // Invitado: Catálogo + Perfil (ingresar/crear cuenta). CLIENTE:
+  // Catálogo/Carrito/Pedidos/Perfil. STAFF: Caja/Recojos/Perfil.
   // ADMIN: Catálogo (= gestión de productos unificada) + Dashboard +
   // Usuarios + Perfil. Sin Caja, sin Recojos, sin pedidos y sin comprar.
   const { isDesktop } = useResponsive();
@@ -77,11 +80,23 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
           {() => <PickupsScreen user={user} onSessionExpired={onSessionExpired} />}
         </Tab.Screen>
       )}
-      {!isStaff && !isAdmin && (
+      {isClient && (
         <Tab.Screen name="Catalog" options={{ title: 'Catálogo' }}>
           {() => (
             <CatalogScreen
               user={user}
+              onAddToCart={addToCart}
+              cartCount={cartCount}
+              onSessionExpired={onSessionExpired}
+            />
+          )}
+        </Tab.Screen>
+      )}
+      {isGuest && (
+        <Tab.Screen name="Catalog" options={{ title: 'Catálogo' }}>
+          {() => (
+            <CatalogScreen
+              user={null}
               onAddToCart={addToCart}
               cartCount={cartCount}
               onSessionExpired={onSessionExpired}
@@ -116,9 +131,13 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
         </Tab.Screen>
       )}
       <Tab.Screen name="Profile" options={{ title: 'Perfil' }}>
-        {() => (
-          <ProfileScreen user={user} onLogout={onLogout} onUserChanged={onUserChanged} />
-        )}
+        {() =>
+          user ? (
+            <ProfileScreen user={user} onLogout={onLogout} onUserChanged={onUserChanged} />
+          ) : (
+            <GuestProfileScreen notice={notice} />
+          )
+        }
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -131,23 +150,41 @@ export default function App() {
   const [ready, setReady] = useState(false);
   // Evita que el guardado pise el carrito guardado antes de restaurarlo.
   const cartReady = useRef(false);
+  // Login pendiente de mostrar (token vencido al arrancar).
+  const pendingLogin = useRef(false);
+  // Espejo sincrónico del carrito para fusionarlo al ingresar.
+  const cartRef = useRef([]);
+  cartRef.current = cart;
 
-  // Restaura el carrito del usuario validándolo contra el catálogo actual:
-  // saca descontinuados y topa cantidades al stock vigente.
+  // Restaura el carrito validándolo contra el catálogo actual:
+  // saca descontinuados y topa cantidades al stock vigente. Al ingresar,
+  // fusiona lo del invitado en memoria con lo guardado del usuario.
   async function restoreCart(u) {
-    if (!u || cartReady.current) return;
+    if (cartReady.current) return;
     try {
       const stored = await getCart();
-      if (stored && stored.userId === u.id && stored.lines.length > 0) {
+      const useStored =
+        stored &&
+        (stored.userId === 'guest' || (u && stored.userId === u.id)) &&
+        stored.lines.length > 0;
+      const combined = [...cartRef.current, ...(useStored ? stored.lines : [])];
+      if (combined.length > 0) {
         const res = await getProductos({});
         const byId = new Map(res.items.map((p) => [p.id, p]));
-        const valid = [];
-        for (const line of stored.lines) {
+        const merged = new Map();
+        for (const line of combined) {
           const product = byId.get(line.productoId);
           if (!product || product.activo === false) continue;
           const qty = Math.min(Math.max(1, line.cantidad | 0), product.stock);
-          if (qty > 0) valid.push({ productoId: line.productoId, cantidad: qty });
+          if (qty <= 0) continue;
+          merged.set(
+            line.productoId,
+            Math.min((merged.get(line.productoId) || 0) + qty, product.stock),
+          );
         }
+        const valid = [...merged.entries()]
+          .map(([productoId, cantidad]) => ({ productoId, cantidad }))
+          .filter((l) => l.cantidad > 0);
         if (valid.length > 0) setCart(valid);
       }
     } catch {
@@ -162,7 +199,12 @@ export default function App() {
     async function init() {
       try {
         const { token, user: saved } = await getSession();
-        if (!alive || !token || !saved) return;
+        if (!alive) return;
+        if (!token || !saved) {
+          // Sin sesión: se entra como invitado (el login se pide al comprar).
+          await restoreCart(null);
+          return;
+        }
         try {
           // Valida el token y refresca rol/estado desde el servidor.
           const me = await getMe();
@@ -175,6 +217,7 @@ export default function App() {
             await clearSession();
             setCart([]);
             setNotice('Sesión expirada. Ingresa de nuevo.');
+            pendingLogin.current = true;
           } else {
             setUser(saved); // sin red: entra con la sesión guardada
             restoreCart(saved);
@@ -193,6 +236,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al arrancar
   }, []);
 
+  // Si el token venció al arrancar, se muestra el login sobre el catálogo.
+  useEffect(() => {
+    if (ready && pendingLogin.current && navigationRef.isReady()) {
+      pendingLogin.current = false;
+      navigationRef.navigate('Login');
+    }
+  }, [ready]);
+
   async function onLogout() {
     await clearSession();
     await clearCart();
@@ -202,7 +253,8 @@ export default function App() {
     setNotice('');
   }
 
-  // 401 en ruta protegida: la sesión ya se limpió en api.js, vuelve al login.
+  // 401 en ruta protegida: la sesión ya se limpió en api.js, se vuelve al login.
+  // Sin sesión la app sigue usable como invitado (catálogo visible).
   async function handleSessionExpired() {
     await clearSession();
     await clearCart();
@@ -210,12 +262,17 @@ export default function App() {
     setUser(null);
     setCart([]);
     setNotice('Sesión expirada. Ingresa de nuevo.');
+    if (navigationRef.isReady()) navigationRef.navigate('Login');
   }
 
   function handleLogin(u) {
     setUser(u);
     setNotice('');
     restoreCart(u);
+    // Si el login fue un push (desde Carrito o Perfil), se vuelve atrás.
+    if (navigationRef.isReady() && navigationRef.getCurrentRoute()?.name === 'Login') {
+      navigationRef.goBack();
+    }
   }
 
   function handleUserChanged(u) {
@@ -255,9 +312,10 @@ export default function App() {
   }
 
   // Guarda el carrito en cada cambio (solo tras la restauración inicial).
+  // Sin sesión se guarda como 'guest' para no perderlo al ingresar.
   useEffect(() => {
-    if (!user || !cartReady.current) return;
-    saveCart(user.id, cart);
+    if (!cartReady.current) return;
+    saveCart(user ? user.id : 'guest', cart);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- guardado local
   }, [cart, user]);
 
@@ -268,71 +326,67 @@ export default function App() {
       {!ready ? (
         <LoadingState message="Cargando El Constructor…" />
       ) : (
-        <NavigationContainer>
-          {user ? (
-            <Stack.Navigator screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="MainTabs">
-                {() => (
-                  <MainTabs
-                    user={user}
-                    cartCount={cartCount}
-                    addToCart={addToCart}
-                    onLogout={onLogout}
-                    onUserChanged={handleUserChanged}
-                    onSessionExpired={handleSessionExpired}
-                  />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="Cart">
-                {() => (
-                  <CartScreen
-                    user={user}
-                    cart={cart}
-                    onUpdateQty={updateQty}
-                    onRemove={removeFromCart}
-                    onCheckout={handleCheckout}
-                    onSessionExpired={handleSessionExpired}
-                  />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="ChangePassword">
-                {() => <ChangePasswordScreen onSessionExpired={handleSessionExpired} />}
-              </Stack.Screen>
-              <Stack.Screen name="UserDetail">
-                {() => (
-                  <UserDetailScreen user={user} onSessionExpired={handleSessionExpired} />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="CatalogPreview">
-                {() => (
-                  <CatalogScreen
-                    user={user}
-                    preview
-                    onSessionExpired={handleSessionExpired}
-                  />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="ProductForm">
-                {() => (
-                  <ProductFormScreen user={user} onSessionExpired={handleSessionExpired} />
-                )}
-              </Stack.Screen>
-            </Stack.Navigator>
-          ) : (
-            <Stack.Navigator screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="Login">
-                {() => <LoginScreen onLogin={handleLogin} notice={notice} />}
-              </Stack.Screen>
-              <Stack.Screen name="Register">
-                {() => (
-                  <RegisterScreen
-                    onRegistered={() => setNotice('Cuenta creada. Ingresa con tu documento y clave.')}
-                  />
-                )}
-              </Stack.Screen>
-              <Stack.Screen name="Recover">{() => <RecoverScreen />}</Stack.Screen>
-            </Stack.Navigator>
-          )}
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="MainTabs">
+              {() => (
+                <MainTabs
+                  user={user}
+                  cartCount={cartCount}
+                  addToCart={addToCart}
+                  onLogout={onLogout}
+                  onUserChanged={handleUserChanged}
+                  onSessionExpired={handleSessionExpired}
+                  notice={notice}
+                />
+              )}
+            </Stack.Screen>
+            <Stack.Screen name="Cart">
+              {() => (
+                <CartScreen
+                  user={user}
+                  cart={cart}
+                  onUpdateQty={updateQty}
+                  onRemove={removeFromCart}
+                  onCheckout={handleCheckout}
+                  onSessionExpired={handleSessionExpired}
+                />
+              )}
+            </Stack.Screen>
+            <Stack.Screen name="Login">
+              {() => <LoginScreen onLogin={handleLogin} notice={notice} />}
+            </Stack.Screen>
+            <Stack.Screen name="Register">
+              {() => (
+                <RegisterScreen
+                  onRegistered={() => setNotice('Cuenta creada. Ingresa con tu documento y clave.')}
+                />
+              )}
+            </Stack.Screen>
+            <Stack.Screen name="Recover">{() => <RecoverScreen />}</Stack.Screen>
+            <Stack.Screen name="ChangePassword">
+              {() => <ChangePasswordScreen onSessionExpired={handleSessionExpired} />}
+            </Stack.Screen>
+            <Stack.Screen name="UserDetail">
+              {() => (
+                <UserDetailScreen user={user} onSessionExpired={handleSessionExpired} />
+              )}
+            </Stack.Screen>
+            <Stack.Screen name="CatalogPreview">
+              {() => (
+                <CatalogScreen
+                  user={user}
+                  preview
+                  onSessionExpired={handleSessionExpired}
+                />
+              )}
+            </Stack.Screen>
+            <Stack.Screen name="ProductForm">
+              {() => (
+                <ProductFormScreen user={user} onSessionExpired={handleSessionExpired} />
+              )}
+            </Stack.Screen>
+          </Stack.Navigator>
         </NavigationContainer>
       )}
       <StatusBar style="dark" />
