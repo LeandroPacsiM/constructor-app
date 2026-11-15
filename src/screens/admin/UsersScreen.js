@@ -102,6 +102,7 @@ export default function UsersScreen({ user, onSessionExpired }) {
         <TextInput
           style={styles.searchInput}
           placeholder="Buscar por nombre o documento…"
+          autoCorrect={false}
           placeholderTextColor={colors.placeholder}
           value={q}
           onChangeText={setQ}
@@ -112,7 +113,7 @@ export default function UsersScreen({ user, onSessionExpired }) {
 
       <Text style={styles.filterLabel}>Rol</Text>
       <View style={styles.chipsRow}>
-        {['Todos', 'CLIENTE', 'ADMIN'].map((r) => (
+        {['Todos', 'CLIENTE', 'STAFF', 'ADMIN'].map((r) => (
           <TouchableOpacity
             key={r}
             style={[styles.chip, rol === r && styles.chipOn]}
@@ -120,7 +121,13 @@ export default function UsersScreen({ user, onSessionExpired }) {
             activeOpacity={0.8}
           >
             <Text style={[styles.chipTxt, rol === r && styles.chipTxtOn]}>
-              {r === 'Todos' ? 'Todos' : r === 'CLIENTE' ? 'Clientes' : 'Admins'}
+              {r === 'Todos'
+                ? 'Todos'
+                : r === 'CLIENTE'
+                  ? 'Clientes'
+                  : r === 'STAFF'
+                    ? 'Staff'
+                    : 'Admins'}
             </Text>
           </TouchableOpacity>
         ))}

@@ -173,7 +173,7 @@ export default function UserDetailScreen({ user: current, onSessionExpired }) {
 
           <Text style={styles.sectionTitle}>Rol</Text>
           <View style={styles.rowBtns}>
-            {['CLIENTE', 'ADMIN'].map((r) => (
+            {['CLIENTE', 'STAFF', 'ADMIN'].map((r) => (
               <TouchableOpacity
                 key={r}
                 style={[
@@ -193,7 +193,11 @@ export default function UserDetailScreen({ user: current, onSessionExpired }) {
                     detail?.rol === r && styles.pickTxtOn,
                   ]}
                 >
-                  {r === 'CLIENTE' ? 'Cliente' : 'Administrador'}
+                  {r === 'CLIENTE'
+                    ? 'Cliente'
+                    : r === 'STAFF'
+                      ? 'Staff'
+                      : 'Administrador'}
                 </Text>
               </TouchableOpacity>
             ))}

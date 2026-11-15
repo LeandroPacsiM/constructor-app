@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Image,
+  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,6 +15,7 @@ import { getProductos } from "../../services/productService";
 import { crearPedido } from "../../services/orderService";
 import LoadingState from "../../components/LoadingState";
 import ErrorState from "../../components/ErrorState";
+import AppButton from "../../components/AppButton";
 
 
 export default function CartScreen({
@@ -29,6 +31,7 @@ export default function CartScreen({
   const [source, setSource] = useState("");
   const [loading, setLoading] = useState(true);
   const [placing, setPlacing] = useState(false);
+  const [created, setCreated] = useState(null); // pedido recién creado
   const [error, setError] = useState("");
   const mounted = useRef(false);
 
@@ -82,8 +85,8 @@ export default function CartScreen({
       });
       if (!mounted.current) return;
       setSource(res.source);
-      onCheckout();
-      navigation.navigate("MainTabs", { screen: "Orders" });
+      // El carrito se vacía al cerrar el comprobante (ver el modal).
+      setCreated(res.pedido);
     } catch (e) {
       if (!mounted.current) return;
       if (e.status === 401 && onSessionExpired) {
@@ -94,6 +97,13 @@ export default function CartScreen({
     } finally {
       if (mounted.current) setPlacing(false);
     }
+  }
+
+  function closeCreated() {
+    if (placing) return;
+    setCreated(null);
+    onCheckout();
+    navigation.navigate("MainTabs", { screen: "Orders" });
   }
 
   function renderItem({ item }) {
@@ -245,6 +255,37 @@ export default function CartScreen({
           </View>
         </>
       )}
+
+      <Modal
+        visible={!!created}
+        transparent
+        animationType="fade"
+        onRequestClose={closeCreated}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <MaterialIcons name="check-circle" size={40} color={colors.primary} />
+            <Text style={styles.modalTitle}>Pedido creado</Text>
+            <Text style={styles.modalSub}>
+              Pedido #{created?.id} · S/ {Number(created?.total || 0).toFixed(2)}
+            </Text>
+            {!!created?.codigoRecojo ? (
+              <>
+                <Text style={styles.modalLabel}>Código de recojo</Text>
+                <Text style={styles.modalCode}>{created.codigoRecojo}</Text>
+                <Text style={styles.modalHint}>
+                  Guárdalo o muéstralo en tienda cuando recojas tu pedido.
+                </Text>
+              </>
+            ) : (
+              <Text style={styles.modalHint}>
+                Revisa el detalle en Mis pedidos.
+              </Text>
+            )}
+            <AppButton title="Ver mis pedidos" onPress={closeCreated} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -391,5 +432,48 @@ const styles = StyleSheet.create({
     color: colors.placeholder,
     fontSize: 11,
     marginTop: spacing.md,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: spacing.lg,
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: colors.background,
+    borderRadius: radius.lg,
+    padding: spacing.xl,
+    alignItems: "center",
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: colors.text,
+    marginTop: spacing.sm,
+  },
+  modalSub: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  modalLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1,
+    color: colors.textMuted,
+    textTransform: "uppercase",
+    marginTop: spacing.lg,
+  },
+  modalCode: {
+    fontSize: 32,
+    fontWeight: "700",
+    letterSpacing: 6,
+    color: colors.primary,
+    marginTop: 4,
+  },
+  modalHint: {
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: "center",
+    marginTop: spacing.sm,
   },
 });

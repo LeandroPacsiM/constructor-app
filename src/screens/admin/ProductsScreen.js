@@ -142,6 +142,7 @@ export default function ProductsScreen({ user, onSessionExpired }) {
         <TextInput
           style={styles.searchInput}
           placeholder="Buscar producto…"
+          autoCorrect={false}
           placeholderTextColor={colors.placeholder}
           value={q}
           onChangeText={onBuscar}

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import api, { apiErrorMessage, rethrow } from './api';
 import { USE_MOCK_FALLBACK } from '../config';
 import { mockUsers } from '../data/mockUsers';
@@ -40,12 +41,26 @@ export async function updatePerfil({ nombre }) {
 }
 
 
-export async function uploadFoto(uri) {
-  const form = new FormData();
-  form.append('file', { uri, name: 'foto.jpg', type: 'image/jpeg' });
+export async function uploadFoto(uri, asset) {
   try {
+    const form = new FormData();
+    if (Platform.OS === 'web') {
+      // En web el picker entrega un blob:/data: URI; el backend espera un archivo.
+      const blob = await (await fetch(uri)).blob();
+      form.append('file', blob, asset?.fileName || 'foto.jpg');
+    } else {
+      form.append('file', {
+        uri,
+        name: asset?.fileName || 'foto.jpg',
+        type: asset?.mimeType || 'image/jpeg',
+      });
+    }
     const { data } = await api.post('/usuarios/foto', form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      // En web el navegador debe poner el boundary; en nativo se fija a mano.
+      headers:
+        Platform.OS === 'web'
+          ? undefined
+          : { 'Content-Type': 'multipart/form-data' },
     });
     const { token, user } = await getSession();
     

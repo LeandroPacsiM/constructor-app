@@ -9,6 +9,7 @@ export default function AppInput({ label, style, ...props }) {
       <TextInput
         style={[styles.input, style]}
         placeholderTextColor={colors.placeholder}
+        autoCorrect={false}
         {...props}
       />
     </>

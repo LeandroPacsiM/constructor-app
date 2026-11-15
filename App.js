@@ -7,6 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors } from './src/theme/colors';
+import { useResponsive } from './src/theme/responsive';
 import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
 import RecoverScreen from './src/screens/auth/RecoverScreen';
@@ -21,6 +22,8 @@ import ProductsScreen from './src/screens/admin/ProductsScreen';
 import ProductFormScreen from './src/screens/admin/ProductFormScreen';
 import OrdersAdminScreen from './src/screens/admin/OrdersAdminScreen';
 import DashboardScreen from './src/screens/admin/DashboardScreen';
+import PosScreen from './src/screens/staff/PosScreen';
+import PickupsScreen from './src/screens/staff/PickupsScreen';
 import LoadingState from './src/components/LoadingState';
 import { getSession, clearSession } from './src/services/storageService';
 import { getCart, saveCart, clearCart } from './src/services/storageService';
@@ -29,17 +32,29 @@ import { getProductos } from './src/services/productService';
 
 // Avance 2 — Navegación con React Navigation (Stack + Tabs).
 // Sin sesión: AuthStack (Login | Register | Recover).
-// Con sesión: Tabs (Catálogo | Pedidos | Perfil) + pushes (Carrito, Cambiar clave).
+// Con sesión: tabs según rol — CLIENTE (Catálogo/Pedidos/Perfil),
+// STAFF (Caja/Recojos/Perfil) y ADMIN (Caja/Recojos/Catálogo/Pedidos/Perfil).
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const TAB_ICONS = { Catalog: 'storefront', Orders: 'receipt-long', Profile: 'person-outline' };
+const TAB_ICONS = {
+  Catalog: 'storefront',
+  Orders: 'receipt-long',
+  Profile: 'person-outline',
+  Pos: 'point-of-sale',
+  Pickups: 'inventory-2',
+};
 
 function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessionExpired }) {
+  const isStaff = user?.rol === 'STAFF';
+  const isAdmin = user?.rol === 'ADMIN';
+  const { isDesktop } = useResponsive();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarPosition: isDesktop ? 'left' : 'bottom',
+        tabBarLabelPosition: isDesktop ? 'beside-icon' : 'below-icon',
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarIcon: ({ color, size }) => (
@@ -47,19 +62,33 @@ function MainTabs({ user, cartCount, addToCart, onLogout, onUserChanged, onSessi
         ),
       })}
     >
-      <Tab.Screen name="Catalog" options={{ title: 'Catálogo' }}>
-        {() => (
-          <CatalogScreen
-            user={user}
-            onAddToCart={addToCart}
-            cartCount={cartCount}
-            onSessionExpired={onSessionExpired}
-          />
-        )}
-      </Tab.Screen>
-      <Tab.Screen name="Orders" options={{ title: 'Pedidos' }}>
-        {() => <OrdersScreen user={user} onSessionExpired={onSessionExpired} />}
-      </Tab.Screen>
+      {(isStaff || isAdmin) && (
+        <Tab.Screen name="Pos" options={{ title: 'Caja' }}>
+          {() => <PosScreen user={user} onSessionExpired={onSessionExpired} />}
+        </Tab.Screen>
+      )}
+      {(isStaff || isAdmin) && (
+        <Tab.Screen name="Pickups" options={{ title: 'Recojos' }}>
+          {() => <PickupsScreen user={user} onSessionExpired={onSessionExpired} />}
+        </Tab.Screen>
+      )}
+      {!isStaff && (
+        <Tab.Screen name="Catalog" options={{ title: 'Catálogo' }}>
+          {() => (
+            <CatalogScreen
+              user={user}
+              onAddToCart={addToCart}
+              cartCount={cartCount}
+              onSessionExpired={onSessionExpired}
+            />
+          )}
+        </Tab.Screen>
+      )}
+      {!isStaff && (
+        <Tab.Screen name="Orders" options={{ title: 'Pedidos' }}>
+          {() => <OrdersScreen user={user} onSessionExpired={onSessionExpired} />}
+        </Tab.Screen>
+      )}
       <Tab.Screen name="Profile" options={{ title: 'Perfil' }}>
         {() => (
           <ProfileScreen user={user} onLogout={onLogout} onUserChanged={onUserChanged} />

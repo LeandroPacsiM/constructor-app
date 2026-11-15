@@ -35,6 +35,7 @@ export default function OrdersAdminScreen({ user, onSessionExpired }) {
   const [items, setItems] = useState([]);
   const [names, setNames] = useState(new Map());
   const [estado, setEstado] = useState('Todos');
+  const [canal, setCanal] = useState('Todos');
   const [expanded, setExpanded] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -78,8 +79,11 @@ export default function OrdersAdminScreen({ user, onSessionExpired }) {
     }, [isAdmin]),
   );
 
-  const filtered =
-    estado === 'Todos' ? items : items.filter((o) => o.estado === estado);
+  const filtered = items.filter(
+    (o) =>
+      (estado === 'Todos' || o.estado === estado) &&
+      (canal === 'Todos' || o.canal === canal),
+  );
 
   async function applyEstado() {
     if (!confirm || busy) return;
@@ -119,6 +123,14 @@ export default function OrdersAdminScreen({ user, onSessionExpired }) {
           <Text style={styles.cliente}>
             {item.cliente ?? `Cliente #${item.userId}`} · {formatFecha(item.fecha)}
           </Text>
+          <Text style={styles.cliente}>
+            {item.canal === 'TIENDA'
+              ? `Tienda · Vendedor: ${item.vendedor || '—'}`
+              : 'Online'}
+          </Text>
+          {!!item.codigoRecojo && (
+            <Text style={styles.code}>Código de recojo: {item.codigoRecojo}</Text>
+          )}
           <Text style={styles.total}>Total: S/ {Number(item.total).toFixed(2)}</Text>
           <Text style={styles.hint}>
             {open ? 'Toca para ocultar el detalle' : 'Toca para ver el detalle'}
@@ -175,6 +187,22 @@ export default function OrdersAdminScreen({ user, onSessionExpired }) {
           </TouchableOpacity>
           <Text style={styles.title}>Pedidos</Text>
           <View style={styles.iconBtn} />
+        </View>
+
+        <Text style={styles.filterLabel}>Canal</Text>
+        <View style={styles.chipsWrap}>
+          {['Todos', 'ONLINE', 'TIENDA'].map((c) => (
+            <TouchableOpacity
+              key={c}
+              style={[styles.chip, canal === c && styles.chipOn]}
+              onPress={() => setCanal(c)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.chipTxt, canal === c && styles.chipTxtOn]}>
+                {c === 'Todos' ? 'Todos' : c === 'ONLINE' ? 'Online' : 'Tienda'}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
         <Text style={styles.filterLabel}>Estado</Text>
@@ -284,6 +312,13 @@ const styles = StyleSheet.create({
   },
   badgeTxt: { fontSize: 11, fontWeight: '700', color: '#fff' },
   cliente: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  code: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1,
+    color: colors.primary,
+    marginTop: 4,
+  },
   total: { fontSize: 15, fontWeight: '700', color: colors.accent, marginTop: 4 },
   hint: { fontSize: 12, color: colors.placeholder, marginTop: 4 },
   detail: {

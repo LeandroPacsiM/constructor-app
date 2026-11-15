@@ -13,6 +13,7 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { colors, spacing, radius } from "../../theme/colors";
+import { CONTENT_MAX_WIDTH, useResponsive } from "../../theme/responsive";
 import { getProductos } from "../../services/productService";
 import LoadingState from "../../components/LoadingState";
 import ErrorState from "../../components/ErrorState";
@@ -33,6 +34,7 @@ export default function CatalogScreen({
   onSessionExpired,
 }) {
   const navigation = useNavigation();
+  const { columns } = useResponsive();
   const [q, setQ] = useState("");
   const [categoria, setCategoria] = useState("Todos");
   const [items, setItems] = useState([]);
@@ -107,7 +109,7 @@ export default function CatalogScreen({
     const low = item.stock < 20;
     const showImg = item.imagen && !imgFail[item.id];
     return (
-      <View style={styles.card}>
+      <View style={[styles.card, columns > 1 && styles.cardGrid]}>
         <View style={styles.thumb}>
           {showImg ? (
             <Image
@@ -268,7 +270,10 @@ export default function CatalogScreen({
         />
       ) : (
         <FlatList
+          key={`catalog-${columns}`}
           data={items}
+          numColumns={columns}
+          columnWrapperStyle={columns > 1 ? styles.listRow : undefined}
           style={styles.listScroll}
           keyExtractor={(p, i) => (p?.id != null ? String(p.id) : `row-${i}`)}
           renderItem={renderItem}
@@ -297,6 +302,9 @@ export default function CatalogScreen({
 const styles = StyleSheet.create({
   page: {
     flex: 1,
+    width: "100%",
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: "center",
     backgroundColor: colors.background,
     paddingHorizontal: spacing.lg,
     paddingTop: 48,
@@ -401,7 +409,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing.xl,
   },
+  listRow: { gap: spacing.md },
   listScroll: { flex: 1 },
+  cardGrid: { flex: 1 },
   card: {
     flexDirection: "row",
     gap: spacing.md,

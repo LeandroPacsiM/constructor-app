@@ -15,9 +15,14 @@ function sanitizePedido(o = {}) {
   const items = Array.isArray(o.items) ? o.items : [];
   return {
     id: o.id,
-    userId: o.userId,
+    userId: o.userId ?? null,
     cliente: o.cliente ?? null,
     documento: o.documento ?? null,
+    clienteNombre: o.clienteNombre ?? null,
+    canal: o.canal ?? 'ONLINE',
+    vendedorId: o.vendedorId ?? null,
+    vendedor: o.vendedor ?? null,
+    codigoRecojo: o.codigoRecojo ?? null,
     items: items.map((it) => ({
       productoId: it.productoId,
       cantidad: Number(it.cantidad) || 0,
@@ -84,6 +89,7 @@ export const ESTADOS_PEDIDO = [
   'PENDIENTE',
   'CONFIRMADO',
   'EN_PREPARACION',
+  'LISTO_PARA_RECOGER',
   'ENVIADO',
   'ENTREGADO',
   'CANCELADO',
@@ -102,6 +108,56 @@ export async function getAllPedidos() {
 export async function setPedidoEstado(id, estado) {
   try {
     const { data } = await api.patch(`/pedidos/${id}/estado`, { estado });
+    return { ok: true, source: 'api', pedido: sanitizePedido(data) };
+  } catch (e) {
+    if (e.response) apiError(e);
+    rethrow(e);
+  }
+}
+
+// ---- STAFF: caja y recojo (sin fallback mock) ----
+
+// Venta de mostrador: el backend calcula total y descuenta stock.
+export async function crearVentaTienda({ clienteNombre, items }) {
+  try {
+    const { data } = await api.post('/pedidos/tienda', {
+      clienteNombre: clienteNombre?.trim() || null,
+      items,
+    });
+    return { ok: true, source: 'api', pedido: sanitizePedido(data) };
+  } catch (e) {
+    if (e.response) apiError(e);
+    rethrow(e);
+  }
+}
+
+export async function getPedidosOnline() {
+  try {
+    const { data } = await api.get('/pedidos/online');
+    return { ok: true, source: 'api', items: data.map(sanitizePedido) };
+  } catch (e) {
+    if (e.response) apiError(e);
+    rethrow(e);
+  }
+}
+
+export async function buscarRecojo(codigo) {
+  try {
+    const { data } = await api.get(
+      `/pedidos/recojo/${encodeURIComponent(String(codigo).trim().toUpperCase())}`,
+    );
+    return { ok: true, source: 'api', pedido: sanitizePedido(data) };
+  } catch (e) {
+    if (e.response) apiError(e);
+    rethrow(e);
+  }
+}
+
+export async function entregarRecojo(codigo) {
+  try {
+    const { data } = await api.post('/pedidos/recojo/entregar', {
+      codigo: String(codigo).trim().toUpperCase(),
+    });
     return { ok: true, source: 'api', pedido: sanitizePedido(data) };
   } catch (e) {
     if (e.response) apiError(e);

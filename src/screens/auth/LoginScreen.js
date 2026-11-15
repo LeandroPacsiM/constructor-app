@@ -11,6 +11,7 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { colors, spacing } from "../../theme/colors";
+import { FORM_MAX_WIDTH } from "../../theme/responsive";
 import { login } from "../../services/authService";
 import { setRemember as saveRememberPref } from "../../services/storageService";
 import AppButton from "../../components/AppButton";
@@ -130,6 +131,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
   page: {
     flexGrow: 1,
+    width: "100%",
+    maxWidth: FORM_MAX_WIDTH,
+    alignSelf: "center",
     backgroundColor: colors.background,
     paddingHorizontal: spacing.lg,
     paddingTop: 64,

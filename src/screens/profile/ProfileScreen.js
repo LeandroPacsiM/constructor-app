@@ -13,6 +13,7 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { colors, spacing, radius } from "../../theme/colors";
+import { CONTENT_MAX_WIDTH } from "../../theme/responsive";
 import { updatePerfil, uploadFoto } from "../../services/userService";
 import { rehostImagen } from "../../services/productService";
 import {
@@ -105,7 +106,7 @@ export default function ProfileScreen({ user, onLogout, onUserChanged }) {
       if (result.canceled) return;
       setUploading(true);
       try {
-        const res = await uploadFoto(result.assets[0].uri);
+        const res = await uploadFoto(result.assets[0].uri, result.assets[0]);
         setLocalPhoto(result.assets[0].uri); 
         onUserChanged?.(res.user);
       } catch (e) {
@@ -347,6 +348,9 @@ export default function ProfileScreen({ user, onLogout, onUserChanged }) {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
+    width: "100%",
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: "center",
     backgroundColor: colors.background,
     paddingHorizontal: spacing.lg,
     paddingTop: 48,

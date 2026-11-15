@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { colors, spacing, radius } from "../../theme/colors";
+import { CONTENT_MAX_WIDTH } from "../../theme/responsive";
 import { getPedidos } from "../../services/orderService";
 import { getProductos } from "../../services/productService";
 import { mockProducts } from "../../data/mockProducts";
@@ -102,7 +103,7 @@ export default function OrdersScreen({ user, onSessionExpired }) {
 
   function renderItem({ item }) {
     const badge =
-      item.estado === "PENDIENTE"
+      item.estado === "PENDIENTE" || item.estado === "LISTO_PARA_RECOGER"
         ? styles.badgePending
         : item.estado === "ENTREGADO"
           ? styles.badgeDone
@@ -115,7 +116,13 @@ export default function OrdersScreen({ user, onSessionExpired }) {
             <Text style={styles.badgeTxt}>{item.estado}</Text>
           </View>
         </View>
-        <Text style={styles.fecha}>{formatFecha(item.fecha)}</Text>
+        <Text style={styles.fecha}>
+          {formatFecha(item.fecha)} ·{" "}
+          {item.canal === "TIENDA" ? "Tienda" : "Online"}
+        </Text>
+        {item.canal === "TIENDA" && item.vendedor && (
+          <Text style={styles.fecha}>Atendido por {item.vendedor}</Text>
+        )}
         {item.items.map((it, i) => (
           <Text key={`${item.id}-${i}`} style={styles.itemLine}>
             {it.cantidad} × {productName(it.productoId, names)}
@@ -124,6 +131,15 @@ export default function OrdersScreen({ user, onSessionExpired }) {
         <Text style={styles.total}>
           Total: S/ {Number(item.total).toFixed(2)}
         </Text>
+        {!!item.codigoRecojo && (
+          <View style={styles.codeBox}>
+            <Text style={styles.codeLabel}>Código de recojo</Text>
+            <Text style={styles.codeValue}>{item.codigoRecojo}</Text>
+            <Text style={styles.codeHint}>
+              Muéstralo en tienda para recibir tu pedido.
+            </Text>
+          </View>
+        )}
       </View>
     );
   }
@@ -170,6 +186,7 @@ export default function OrdersScreen({ user, onSessionExpired }) {
           <TextInput
             style={styles.searchInput}
             placeholder="Buscar por número de pedido…"
+            autoCorrect={false}
             placeholderTextColor={colors.placeholder}
             value={q}
             onChangeText={setQ}
@@ -218,6 +235,9 @@ export default function OrdersScreen({ user, onSessionExpired }) {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
+    width: "100%",
+    maxWidth: CONTENT_MAX_WIDTH,
+    alignSelf: "center",
     backgroundColor: colors.background,
     paddingHorizontal: spacing.lg,
     paddingTop: 48,
@@ -296,6 +316,35 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.accent,
     marginTop: 8,
+  },
+  codeBox: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.inputBg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+  },
+  codeLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1,
+    color: colors.textMuted,
+    textTransform: "uppercase",
+  },
+  codeValue: {
+    fontSize: 24,
+    fontWeight: "700",
+    letterSpacing: 4,
+    color: colors.primary,
+    marginTop: 4,
+  },
+  codeHint: {
+    fontSize: 11,
+    color: colors.textMuted,
+    marginTop: 4,
+    textAlign: "center",
   },
   center: {
     flex: 1,
