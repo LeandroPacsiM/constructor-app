@@ -21,9 +21,9 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import AppButton from '../../components/AppButton';
 import AppInput from '../../components/AppInput';
 
-// Formulario de producto (solo ADMIN): crear sin params, editar con
-// route.params.product. Valida antes de llamar a la API y confirma
-// el cambio de estado (descontinuar/restaurar).
+
+
+
 export default function ProductFormScreen({ user, onSessionExpired }) {
   const navigation = useNavigation();
   const route = useRoute();

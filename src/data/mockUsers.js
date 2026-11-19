@@ -1,5 +1,5 @@
-// Usuarios de prueba con la misma forma del diccionario Avance 1:
-// Usuario(id, nombre, documento, clave, rol). La clave aquí es solo demo.
+
+
 export const mockUsers = [
   {
     id: 1,

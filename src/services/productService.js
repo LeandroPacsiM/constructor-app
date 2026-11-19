@@ -78,7 +78,7 @@ function apiError(e) {
   throw err;
 }
 
-// ---- Administración (solo ADMIN, sin fallback mock) ----
+
 
 export async function createProduct({ nombre, precio, stock, categoria, imagen }) {
   try {

@@ -72,13 +72,10 @@ export default function OrdersScreen({ user, onSessionExpired }) {
 
   useEffect(() => {
     mounted.current = true;
-    // Carga inicial async fuera del render para evitar pantalla vacía con la API.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load();
+    Promise.resolve().then(() => load());
     return () => {
       mounted.current = false;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- carga única al montar
   }, []);
 
   const estados = useMemo(

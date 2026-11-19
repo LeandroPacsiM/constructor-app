@@ -45,7 +45,7 @@ export async function uploadFoto(uri, asset) {
   try {
     const form = new FormData();
     if (Platform.OS === 'web') {
-      // En web el picker entrega un blob:/data: URI; el backend espera un archivo.
+
       const blob = await (await fetch(uri)).blob();
       form.append('file', blob, asset?.fileName || 'foto.jpg');
     } else {
@@ -56,7 +56,7 @@ export async function uploadFoto(uri, asset) {
       });
     }
     const { data } = await api.post('/usuarios/foto', form, {
-      // En web el navegador debe poner el boundary; en nativo se fija a mano.
+
       headers:
         Platform.OS === 'web'
           ? undefined
@@ -74,7 +74,7 @@ export async function uploadFoto(uri, asset) {
   }
 }
 
-// ---- Administración (solo ADMIN) ----
+
 
 export async function getMe() {
   try {
@@ -84,7 +84,7 @@ export async function getMe() {
     return { ok: true, source: 'api', user: data };
   } catch (e) {
     if (e.response) apiError(e);
-    // Sin red: se sigue con la sesión guardada (la app la valida al volver la red).
+
     const { user } = await getSession();
     if (user) return { ok: true, source: 'cache', user };
     rethrow(e);

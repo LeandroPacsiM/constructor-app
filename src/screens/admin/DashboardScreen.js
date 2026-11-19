@@ -30,8 +30,8 @@ function shortDate(iso) {
   return d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' });
 }
 
-// Dashboard del administrador: cifras, top de vendidos, ventas por día
-// y productos con stock bajo. Solo lectura (endpoints /reportes).
+
+
 export default function DashboardScreen({ user, onSessionExpired }) {
   const [resumen, setResumen] = useState(null);
   const [top, setTop] = useState([]);
@@ -82,7 +82,7 @@ export default function DashboardScreen({ user, onSessionExpired }) {
       return () => {
         mounted.current = false;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- carga al enfocar
+
     }, [isAdmin]),
   );
 

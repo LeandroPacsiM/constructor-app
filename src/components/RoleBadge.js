@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
 
-// Etiqueta de rol: ADMIN naranja, STAFF verde, CLIENTE azul petróleo.
+
 export default function RoleBadge({ rol }) {
   const badge =
     rol === 'ADMIN'

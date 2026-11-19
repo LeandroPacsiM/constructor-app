@@ -4,8 +4,8 @@ import { useNavigation } from '@react-navigation/native';
 import { colors, spacing } from '../theme/colors';
 import ErrorState from './ErrorState';
 
-// Envuelve pantallas de STAFF/ADMIN (caja y recojos). Un CLIENTE ve
-// "Sin permiso" en vez del contenido; el backend igual responde 403.
+
+
 export default function StaffGuard({ user, title, children }) {
   const navigation = useNavigation();
   const permitido = user?.rol === 'STAFF' || user?.rol === 'ADMIN';

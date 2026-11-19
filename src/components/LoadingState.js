@@ -2,7 +2,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { colors, spacing } from "../theme/colors";
 
-// Pantalla de carga
+
 
 export default function LoadingState({ message = "Cargando…" }) {
   return (

@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { colors, spacing, radius } from "../theme/colors";
 
-// Pantalla de error de API 
+
 
 export default function ErrorState({
   title = "Ocurrió un problema",

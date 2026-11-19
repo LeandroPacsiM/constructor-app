@@ -17,8 +17,8 @@ import EmptyState from '../../components/EmptyState';
 import AdminGuard from '../../components/AdminGuard';
 import UserCard from '../../components/UserCard';
 
-// Gestión de usuarios (solo ADMIN): listado con búsqueda por nombre o
-// documento, filtro por rol y filtro por estado (activos/inactivos).
+
+
 export default function UsersScreen({ user, onSessionExpired }) {
   const navigation = useNavigation();
   const [items, setItems] = useState([]);
@@ -53,7 +53,7 @@ export default function UsersScreen({ user, onSessionExpired }) {
     useCallback(() => {
       mounted.current = true;
       if (isAdmin) {
-        // Recarga al volver del detalle para ver rol/estado actualizados.
+
         load();
       } else {
         setLoading(false);
@@ -61,7 +61,7 @@ export default function UsersScreen({ user, onSessionExpired }) {
       return () => {
         mounted.current = false;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- carga al enfocar
+
     }, [isAdmin]),
   );
 

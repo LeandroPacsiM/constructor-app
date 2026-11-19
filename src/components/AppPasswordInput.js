@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/colors';
 
-// Campo de contraseña con mostrar/ocultar propio (cada campo alterna solo).
+
 export default function AppPasswordInput({ label, style, ...props }) {
   const [show, setShow] = useState(false);
   return (

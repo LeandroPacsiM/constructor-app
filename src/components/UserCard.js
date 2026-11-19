@@ -3,8 +3,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/colors';
 import RoleBadge from './RoleBadge';
 
-// Fila de usuario para el listado admin: avatar inicial, nombre, documento,
-// rol y estado. Toca para ver el detalle.
+
+
 export default function UserCard({ user, onPress }) {
   const initial = String(user?.nombre || '?').trim().charAt(0).toUpperCase();
   const active = user?.activo !== false;

@@ -9,8 +9,8 @@ function apiError(e) {
   throw err;
 }
 
-// Normaliza el pedido para la UI (la API puede no traer cliente en mocks
-// viejos y los números llegan como string en algunos casos).
+
+
 function sanitizePedido(o = {}) {
   const items = Array.isArray(o.items) ? o.items : [];
   return {
@@ -83,7 +83,7 @@ export async function crearPedido({ userId, items }) {
   }
 }
 
-// ---- Administración (solo ADMIN, sin fallback mock) ----
+
 
 export const ESTADOS_PEDIDO = [
   'PENDIENTE',
@@ -115,9 +115,9 @@ export async function setPedidoEstado(id, estado) {
   }
 }
 
-// ---- STAFF: caja y recojo (sin fallback mock) ----
 
-// Venta de mostrador: el backend calcula total y descuenta stock.
+
+
 export async function crearVentaTienda({ clienteNombre, items }) {
   try {
     const { data } = await api.post('/pedidos/tienda', {

@@ -17,8 +17,8 @@ import ErrorState from '../../components/ErrorState';
 import EmptyState from '../../components/EmptyState';
 import AdminGuard from '../../components/AdminGuard';
 
-// Catálogo del ADMIN (= gestión de productos unificada): listado completo
-// (incluye descontinuados), búsqueda, filtro por categoría, crear y editar.
+
+
 const CATEGORY_ICONS = {
   Cemento: 'layers',
   Fierro: 'build',
@@ -80,7 +80,7 @@ export default function ProductsScreen({ user, onSessionExpired }) {
     useCallback(() => {
       mounted.current = true;
       if (isAdmin) {
-        // Recarga al volver del formulario para ver cambios al instante.
+
         load();
       } else {
         setLoading(false);
@@ -88,7 +88,7 @@ export default function ProductsScreen({ user, onSessionExpired }) {
       return () => {
         mounted.current = false;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- carga al enfocar
+
     }, [isAdmin]),
   );
 

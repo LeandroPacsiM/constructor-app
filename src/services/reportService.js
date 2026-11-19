@@ -6,7 +6,7 @@ function apiError(e) {
   throw err;
 }
 
-// Reportes del dashboard (solo ADMIN, sin fallback mock).
+
 export async function getResumen() {
   try {
     const { data } = await api.get('/reportes/resumen');
@@ -41,9 +41,9 @@ export async function getVentasPorDia(dias = 7) {
   }
 }
 
-// Ventas filtrables para el módulo de reportes (solo ADMIN).
-// Filtros opcionales: canal ('TIENDA'|'ONLINE'), vendedorId.
-// Responde { cantidad, total, pedidos } excluyendo CANCELADO.
+
+
+
 export async function getVentas({ canal, vendedorId } = {}) {
   try {
     const params = {};

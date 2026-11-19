@@ -1,5 +1,5 @@
-// Pedidos demo con la misma forma que pedirá el backend:
-// Pedido(id, userId, items[{productoId, cantidad, precio}], total, estado, fecha).
+
+
 export const mockOrders = [
   {
     id: 1,

@@ -1,28 +1,28 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 
-// El token JWT vive en el almacén seguro del dispositivo (keychain/keystore).
-// El usuario visible y la preferencia de sesión no son sensibles y quedan en
-// AsyncStorage. TOKEN_KEY solo se lee una vez para migrar instalaciones viejas.
+
+
+
 const TOKEN_KEY = '@constructor_token';
-const SECURE_TOKEN_KEY = 'constructor_token'; // SecureStore no acepta '@'
+const SECURE_TOKEN_KEY = 'constructor_token';
 const USER_KEY = '@constructor_user';
 const REMEMBER_KEY = '@constructor_recordar';
-const CART_KEY = '@constructor_cart'; // { userId, lines: [{productoId, cantidad}] }
+const CART_KEY = '@constructor_cart';
 
 async function readSecureToken() {
   try {
     const current = await SecureStore.getItemAsync(SECURE_TOKEN_KEY);
     if (current) return current;
   } catch {
-    return AsyncStorage.getItem(TOKEN_KEY); // sin SecureStore: respaldo local
+    return AsyncStorage.getItem(TOKEN_KEY);
   }
   const legacy = await AsyncStorage.getItem(TOKEN_KEY);
   if (legacy) {
     try {
       await SecureStore.setItemAsync(SECURE_TOKEN_KEY, legacy);
     } catch {
-      // si no se puede guardar seguro, se sigue leyendo el legado
+
     }
     await AsyncStorage.removeItem(TOKEN_KEY);
   }
@@ -42,7 +42,7 @@ async function deleteSecureToken() {
   try {
     await SecureStore.deleteItemAsync(SECURE_TOKEN_KEY);
   } catch {
-    // sigue con el respaldo local
+
   }
   await AsyncStorage.removeItem(TOKEN_KEY);
 }
@@ -73,7 +73,7 @@ export async function clearSession() {
   await AsyncStorage.removeItem(USER_KEY);
 }
 
-// ---- Carrito persistente (temporal, por usuario) ----
+
 
 export async function saveCart(userId, lines) {
   await AsyncStorage.setItem(CART_KEY, JSON.stringify({ userId, lines }));

@@ -1,6 +1,6 @@
-// Catálogo demo con la misma forma que devuelve la API:
-// Producto(id, nombre, precio, stock, categoria, imagen). Precios en soles.
-// `imagen` es null en mock: la tarjeta muestra el icono de categoría.
+
+
+
 export const mockProducts = [
   {
     id: 1,

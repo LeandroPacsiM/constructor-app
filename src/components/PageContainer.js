@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import { CONTENT_MAX_WIDTH } from '../theme/responsive';
 
-// Contenedor centrado con ancho máximo para que las pantallas no se estiren
-// en el navegador. En celular ocupa todo el ancho.
+
+
 export default function PageContainer({ children, style, maxWidth = CONTENT_MAX_WIDTH }) {
   return (
     <View style={[styles.outer, style]}>

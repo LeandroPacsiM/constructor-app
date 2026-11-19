@@ -2,7 +2,7 @@ import axios from 'axios';
 import { API_URL, API_TIMEOUT } from '../config';
 import { getSession, clearSession } from './storageService';
 
-// eslint-disable-next-line import/no-named-as-default-member -- axios expone create como miembro del default export
+
 const api = axios.create({ baseURL: API_URL, timeout: API_TIMEOUT });
 
 api.interceptors.request.use(async (config) => {
@@ -34,8 +34,8 @@ export function apiErrorMessage(e) {
   return e?.response?.data?.message || e.message || 'Error de red.';
 }
 
-// Relanza errores sin respuesta (red/timeout) con mensaje en español.
-// Los errores con respuesta se devuelven tal cual para no romper e.status.
+
+
 export function rethrow(e) {
   if (e?.response) throw e;
   throw new Error(apiErrorMessage(e));

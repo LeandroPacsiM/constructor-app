@@ -25,13 +25,13 @@ import AppButton from "../../components/AppButton";
 import AppInput from "../../components/AppInput";
 import ReceiptModal from "./ReceiptModal";
 
-// Caja (STAFF/ADMIN): busca productos, arma el ticket y cobra la venta de
-// mostrador. El backend calcula el total y descuenta el stock.
+
+
 export default function PosScreen({ user, onSessionExpired }) {
   const { isDesktop } = useResponsive();
   const [products, setProducts] = useState([]);
   const [q, setQ] = useState("");
-  const [ticket, setTicket] = useState([]); // [{productoId, cantidad}]
+  const [ticket, setTicket] = useState([]);
   const [clienteNombre, setClienteNombre] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -70,7 +70,7 @@ export default function PosScreen({ user, onSessionExpired }) {
       return () => {
         mounted.current = false;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- recarga al enfocar
+
     }, []),
   );
 

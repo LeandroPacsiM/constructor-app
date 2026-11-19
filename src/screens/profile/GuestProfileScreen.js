@@ -4,8 +4,8 @@ import { useNavigation } from '@react-navigation/native';
 import { colors, spacing, radius } from '../../theme/colors';
 import AppButton from '../../components/AppButton';
 
-// Pestaña Perfil cuando no hay sesión: invita a explorar sin cuenta y a
-// ingresar solo al comprar. No sustituye el login (sigue en LoginScreen).
+
+
 export default function GuestProfileScreen({ notice }) {
   const navigation = useNavigation();
   return (

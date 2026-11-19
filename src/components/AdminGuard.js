@@ -4,8 +4,8 @@ import { useNavigation } from '@react-navigation/native';
 import { colors, spacing } from '../theme/colors';
 import ErrorState from './ErrorState';
 
-// Envuelve pantallas solo-ADMIN: sin rol ADMIN muestra "Sin permiso"
-// en vez del contenido. No reemplaza la validación del backend (403).
+
+
 export default function AdminGuard({ user, title, children }) {
   const navigation = useNavigation();
   if (user?.rol === 'ADMIN') return children;

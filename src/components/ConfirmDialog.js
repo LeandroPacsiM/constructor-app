@@ -1,7 +1,7 @@
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, spacing, radius } from '../theme/colors';
 
-// Diálogo de confirmación para acciones delicadas (cambiar rol, desactivar).
+
 export default function ConfirmDialog({
   visible,
   title,

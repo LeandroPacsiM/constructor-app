@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors, spacing } from '../theme/colors';
 
-// Estado vacío reutilizable para listados sin resultados.
+
 export default function EmptyState({ icon = 'inbox', message }) {
   return (
     <View style={styles.center}>

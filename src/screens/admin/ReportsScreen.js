@@ -21,8 +21,8 @@ import EmptyState from "../../components/EmptyState";
 import AppButton from "../../components/AppButton";
 import StatCard from "../../components/StatCard";
 
-// Reportes (solo ADMIN): ventas totales (tienda + online), por vendedor y solo
-// online, con PDF para compartir/guardar. El backend excluye CANCELADO.
+
+
 const MODES = [
   { id: "todas", label: "Todas" },
   { id: "vendedor", label: "Por vendedor" },
@@ -80,7 +80,7 @@ export default function ReportsScreen({ user, onSessionExpired }) {
   const [mode, setMode] = useState("todas");
   const [vendedores, setVendedores] = useState([]);
   const [vendedorId, setVendedorId] = useState(null);
-  const [data, setData] = useState(null); // {cantidad, total, pedidos}
+  const [data, setData] = useState(null);
   const [names, setNames] = useState(new Map());
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -106,7 +106,7 @@ export default function ReportsScreen({ user, onSessionExpired }) {
       setData({ cantidad: res.cantidad, total: res.total, pedidos: res.pedidos });
       setNames(new Map(prods.items.map((p) => [p.id, p.nombre])));
       if (users) {
-        // Solo STAFF vende en mostrador (el ADMIN no tiene Caja).
+
         const sellers = users.items.filter(
           (u) => u.rol === "STAFF" && u.activo !== false,
         );
@@ -140,7 +140,7 @@ export default function ReportsScreen({ user, onSessionExpired }) {
       return () => {
         mounted.current = false;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- recarga al enfocar
+
     }, [isAdmin]),
   );
 
@@ -181,8 +181,8 @@ export default function ReportsScreen({ user, onSessionExpired }) {
     try {
       const html = buildHtml({ titulo: tituloReporte(mode, vendedorNombre), data, names });
       if (Platform.OS === "web") {
-        // En web printAsync imprime la página visible, no el HTML dado:
-        // se abre el reporte en una ventana y se imprime desde ahí.
+
+
         const win = window.open("", "_blank", "width=900,height=700");
         if (!win) {
           setError("Permite las ventanas emergentes para generar el PDF.");
@@ -194,7 +194,7 @@ export default function ReportsScreen({ user, onSessionExpired }) {
         win.print();
         return;
       }
-      // En celular abre el diálogo del sistema ("Guardar como PDF").
+
       await Print.printAsync({ html });
     } catch (e) {
       setError(e.message || "No se pudo generar el PDF.");

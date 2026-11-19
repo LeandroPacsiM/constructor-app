@@ -19,8 +19,8 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import AdminGuard from '../../components/AdminGuard';
 import RoleBadge from '../../components/RoleBadge';
 
-// Detalle de usuario (solo ADMIN): ver datos, cambiar rol y activar o
-// desactivar (borrado lógico). Nadie opera sobre su propia cuenta.
+
+
 export default function UserDetailScreen({ user: current, onSessionExpired }) {
   const navigation = useNavigation();
   const route = useRoute();
@@ -29,7 +29,7 @@ export default function UserDetailScreen({ user: current, onSessionExpired }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [confirm, setConfirm] = useState(null); // {kind:'rol'|'estado', value}
+  const [confirm, setConfirm] = useState(null);
   const mounted = useRef(false);
   const isAdmin = current?.rol === 'ADMIN';
   const isSelf = detail && current && detail.id === current.id;
@@ -65,7 +65,6 @@ export default function UserDetailScreen({ user: current, onSessionExpired }) {
       return () => {
         mounted.current = false;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- carga al enfocar
     }, [isAdmin, userId]),
   );
 

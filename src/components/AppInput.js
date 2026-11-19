@@ -1,7 +1,7 @@
 import { StyleSheet, Text, TextInput } from 'react-native';
 import { colors, spacing, radius } from '../theme/colors';
 
-// Campo de formulario con etiqueta: mismo alto y bordes en toda la app.
+
 export default function AppInput({ label, style, ...props }) {
   return (
     <>

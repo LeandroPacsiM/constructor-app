@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/colors';
 
-// Tarjeta con una cifra destacada para el dashboard y reportes.
+
 export default function StatCard({ icon, value, label, style }) {
   return (
     <View style={[styles.card, style]}>

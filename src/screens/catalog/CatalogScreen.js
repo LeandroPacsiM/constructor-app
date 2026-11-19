@@ -83,14 +83,10 @@ export default function CatalogScreen({
 
   useEffect(() => {
     mounted.current = true;
-    // Carga inicial async fuera del render para evitar pantalla vacía con la API.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load("", "Todos", true);
+    Promise.resolve().then(() => load("", "Todos", true));
     return () => {
       mounted.current = false;
     };
-    
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- carga única al montar
   }, []);
 
   function onBuscar() {

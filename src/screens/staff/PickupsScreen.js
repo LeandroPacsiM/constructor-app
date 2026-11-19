@@ -44,8 +44,8 @@ function badgeStyle(estado) {
   return styles.badgeOpen;
 }
 
-// Recojos (STAFF/ADMIN): online pendientes de entrega + ventas de mostrador
-// (nacen ENTREGADO directo). La entrega online se confirma con el código.
+
+
 export default function PickupsScreen({ user, onSessionExpired }) {
   const { isDesktop } = useResponsive();
   const [items, setItems] = useState([]);
@@ -58,7 +58,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
-  const [confirm, setConfirm] = useState(null); // { codigo }
+  const [confirm, setConfirm] = useState(null);
   const mounted = useRef(false);
 
   async function load() {
@@ -70,7 +70,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
         getProductos({}),
       ]);
       if (!mounted.current) return;
-      // Online + mostrador juntos, del más reciente al más antiguo.
+
       const todos = [...online.items, ...tienda.items].sort(
         (a, b) => new Date(b.fecha) - new Date(a.fecha),
       );
@@ -95,7 +95,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
       return () => {
         mounted.current = false;
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- recarga al enfocar
+
     }, []),
   );
 
@@ -136,7 +136,7 @@ export default function PickupsScreen({ user, onSessionExpired }) {
     setError("");
     setOk("");
     try {
-      // La única transición en Recojos es PENDIENTE → ENTREGADO con el código.
+
       const res = await entregarRecojo(confirm.codigo);
       if (!mounted.current) return;
       const pedido = res.pedido;

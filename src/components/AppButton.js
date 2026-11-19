@@ -1,8 +1,8 @@
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { colors, spacing, radius } from '../theme/colors';
 
-// Botón principal de formularios: altura 48, deshabilitado tenue,
-// estado de carga y rol de accesibilidad incluidos.
+
+
 export default function AppButton({
   title,
   loadingTitle,

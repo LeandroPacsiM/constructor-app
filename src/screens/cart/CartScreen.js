@@ -31,18 +31,18 @@ export default function CartScreen({
   const [source, setSource] = useState("");
   const [loading, setLoading] = useState(true);
   const [placing, setPlacing] = useState(false);
-  const [created, setCreated] = useState(null); // pedido recién creado
+  const [created, setCreated] = useState(null);
   const [error, setError] = useState("");
   const mounted = useRef(false);
 
   useEffect(() => {
     mounted.current = true;
-    // Carga inicial async fuera del render para evitar pantalla vacía con la API.
+
     loadCatalog();
     return () => {
       mounted.current = false;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- carga única al montar
+
   }, []);
 
   async function loadCatalog() {
@@ -72,7 +72,7 @@ export default function CartScreen({
   const total = lines.reduce((s, l) => s + l.product.precio * l.cantidad, 0);
 
   async function onConfirm() {
-    // Invitado: el pedido exige cuenta; se pide login y el carrito se conserva.
+
     if (!user) {
       navigation.navigate('Login');
       return;
@@ -90,7 +90,7 @@ export default function CartScreen({
       });
       if (!mounted.current) return;
       setSource(res.source);
-      // El carrito se vacía al cerrar el comprobante (ver el modal).
+
       setCreated(res.pedido);
     } catch (e) {
       if (!mounted.current) return;

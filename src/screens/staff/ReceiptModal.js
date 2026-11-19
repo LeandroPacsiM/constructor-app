@@ -15,7 +15,7 @@ function formatFecha(iso) {
   });
 }
 
-// Comprobante en pantalla de la venta de tienda (el PDF llega en la fase 6).
+
 export default function ReceiptModal({ visible, sale, onClose }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
