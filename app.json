@@ -24,6 +24,12 @@
     "plugins": [
       "expo-font",
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5eb17866-54c8-4cdd-af50-96e6d6c7eb1b"
+      }
+    },
+    "owner": "leandropacsi27"
   }
 }
